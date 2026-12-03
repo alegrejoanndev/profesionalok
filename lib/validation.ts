@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AGE_GROUP_VALUES, MODALITY_VALUES, cleanCustomOption } from './catalog';
 import { DEFAULT_PROFESSION, getProfession } from './professions';
+import { PROVINCIA } from './localidades';
 import { SOCIALS, normalizeSocial } from './socials';
 
 export const PROVINCES = [
@@ -62,7 +63,7 @@ export const onboardingSchema = z
     licenses: z.record(z.string(), z.string().trim().max(30)).default({}),
     licenseProvince: z.string().refine((s) => PROVINCES.includes(s), 'Elegí la provincia que emitió tu matrícula'),
     city: text('tu ciudad', 2, 60),
-    province: z.string().refine((s) => PROVINCES.includes(s), 'Elegí tu provincia'),
+    province: z.string().refine((s) => s === PROVINCIA, 'Por ahora solo publicamos profesionales que atienden en la provincia de Santa Fe'),
     bio: z.string().trim().max(600, 'Máximo 600 caracteres').optional().default(''),
     /** DNI o CUIT. Solo se usa para consultar el registro oficial de matrículas: no se guarda ni se muestra. */
     dni: z

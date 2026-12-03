@@ -143,6 +143,7 @@
     var b=e.target.closest('button');if(!b)return;
     var txt=b.textContent.replace(/\s+/g,' ').trim();
     var p=cur(),k=p&&p.dataset.page;
+    if(/^Usar mi ubicación/.test(txt)){say('Vista previa: en el sitio real se pide tu ubicación y se muestran los profesionales más cercanos en Google Maps.');return}
     if(b.getAttribute('aria-controls')==='menu-movil'){
       var m=document.getElementById('menu-movil'),open=b.getAttribute('aria-expanded')==='true';
       b.setAttribute('aria-expanded',String(!open));

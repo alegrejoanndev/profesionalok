@@ -11,6 +11,7 @@ import {
   AGE_GROUPS, LOCALITY_SUGGESTIONS, MODALITIES, OBRAS_SOCIALES, ageLabel, approachesFor, cleanCustomOption, modalityLabel, specialtiesFor,
 } from '@/lib/catalog';
 import { DEFAULT_PROFESSION, getProfession } from '@/lib/professions';
+import { PROVINCIA } from '@/lib/localidades';
 import { SOCIALS } from '@/lib/socials';
 import { FILE_LIMITS, PROVINCES, onboardingSchema } from '@/lib/validation';
 
@@ -591,7 +592,7 @@ export function OnboardingForm({
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field error={errors.city} name="city" label="Ciudad o localidad donde atendés">
+              <Field error={errors.city} name="city" label="Localidad donde atendés (Santa Fe)">
                 <input className={input} autoComplete="address-level2" list={mounted ? `${uid}-ciudades` : undefined} value={v.city} onChange={(e) => set('city', e.target.value)} {...aria('city')} />
                 {mounted && (
                   <datalist id={`${uid}-ciudades`}>
@@ -599,10 +600,8 @@ export function OnboardingForm({
                   </datalist>
                 )}
               </Field>
-              <Field error={errors.province} name="province" label="Provincia">
-                <select className={input} value={v.province} onChange={(e) => set('province', e.target.value)} {...aria('province')}>
-                  {PROVINCES.map((p) => <option key={p}>{p}</option>)}
-                </select>
+              <Field error={errors.province} name="province" label="Provincia" hint="Por ahora publicamos profesionales de la provincia de Santa Fe.">
+                <input className={`${input} bg-ink/5`} value={PROVINCIA} readOnly aria-readonly="true" />
               </Field>
             </div>
 

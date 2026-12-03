@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { professionals } from '@/db/schema';
 import { ALL_APPROACHES, ALL_SPECIALTIES, LOCALITY_SUGGESTIONS, parseZonas } from './catalog';
 import { getDb, hasDatabase } from './db';
+import { findLocality } from './localidades';
 
 /** Solo estos campos son públicos. NUNCA expongas email, titleDocPath, regularizeToken, etc. */
 export type PublicProfessional = {
@@ -187,12 +188,12 @@ export async function searchProfessionals({
   return { items, total, demo: false };
 }
 
-/** Localidades para sugerir en el buscador: las de los perfiles publicados + una lista base. */
+/** Localidades para sugerir en el buscador: las de los perfiles publicados de Santa Fe + la lista de localidades de la provincia. */
 export async function getLocalitySuggestions(): Promise<string[]> {
   let fromDb: string[] = [];
   if (hasDatabase()) {
     try {
-      const rows = await getDb().selectDistinct({ city: professionals.city }).from(professionals).where(publicWhere()).limit(200);
+      const rows = await getDb().selectDistinct({ city: professionals.city }).from(professionals).where(and(publicWhere(), eq(professionals.province, 'Santa Fe'))).limit(200);
       fromDb = rows.map((r) => r.city);
     } catch {
       /* si la base no responde, alcanza con la lista base */
@@ -207,6 +208,42 @@ export async function getLocalitySuggestions(): Promise<string[]> {
       return true;
     })
     .sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+/** Lo mínimo que necesita el mapa "profesionales cerca tuyo": datos públicos y la ubicación de la localidad. */
+export type MapProfessional = {
+  id: string;
+  name: string;
+  profession: string;
+  city: string;
+  lat: number;
+  lng: number;
+  whatsapp: string; // solo dígitos, listo para wa.me
+  specialties: string[];
+};
+
+/** Profesionales publicados con ubicación conocida (la de su localidad). Los de localidades que no están en la lista no se muestran en el mapa. */
+export async function getMapProfessionals(limit = 300): Promise<MapProfessional[]> {
+  let rows: PublicProfessional[] = [];
+  if (!hasDatabase()) rows = DEMO;
+  else {
+    try {
+      rows = await getDb().select(publicColumns).from(professionals).where(publicWhere()).orderBy(desc(professionals.updatedAt)).limit(limit);
+    } catch (err) {
+      console.error('[home] no se pudo leer el mapa:', err);
+      return [];
+    }
+  }
+  const out: MapProfessional[] = [];
+  for (const p of rows) {
+    const loc = findLocality(p.city);
+    if (!loc) continue;
+    out.push({
+      id: p.id, name: `${p.firstName} ${p.lastName}`, profession: p.profession, city: loc.name, lat: loc.lat, lng: loc.lng,
+      whatsapp: (p.whatsapp ?? p.phone).replace(/\D/g, ''), specialties: p.specialties.slice(0, 3),
+    });
+  }
+  return out;
 }
 
 /**

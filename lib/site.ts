@@ -2,7 +2,7 @@ export const SITE = {
   // Cambiá el nombre acá y se actualiza en todo el sitio (el logotipo está en components/Wordmark.tsx).
   name: 'ProfesionalesOk',
   domain: 'profesionalesok.com.ar',
-  tagline: 'Todos en un solo lugar.',
+  tagline: 'Todo en un mismo lugar.',
   url: process.env.NEXT_PUBLIC_APP_URL ?? 'https://profesionalesok.com.ar',
   /** Casilla pública de contacto (la que se muestra en el sitio). Cambiala por la real si es otra. */
   contactEmail: 'Profesionaleshoy.rqta@gmail.com',
@@ -34,6 +34,7 @@ export const LEGAL = {
 export const NAV_LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/profesionales', label: 'Psicólogos' },
+  { href: '/quienes-somos', label: 'Quiénes somos' },
   { href: '/contacto', label: 'Contacto' },
   { href: '/terminos', label: 'Términos legales' },
 ] as const;

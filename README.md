@@ -2,7 +2,7 @@
 
 **Directorio de psicólogas y psicólogos con suscripción mensual y 1 mes gratis.** La matrícula se verifica automáticamente contra la lista de matriculados del Colegio de Psicólogos de la Provincia de Santa Fe (https://www.cpsf.org.ar/matriculados) **antes del pago**; las matrículas de otras provincias siguen y las verifica el dueño de la plataforma. Un perfil se publica solo si la matrícula está aprobada y la suscripción está al día. Si un débito automático de Mercado Pago falla, el perfil se oculta solo y el profesional recibe un mail para regularizarlo.
 
-> profesionalesok.com.ar · *Todos en un solo lugar.*
+> profesionalesok.com.ar · *Todo en un mismo lugar.*
 
 ![Inicio](docs/screenshots/inicio.png)
 
@@ -244,3 +244,10 @@ El generador recorre el sitio real y comprueba por el camino que el paso de foto
 - Los términos y la política de privacidad están en [`app/terminos/page.tsx`](app/terminos/page.tsx). Los datos del operador se cargan con `LEGAL_NAME`, `LEGAL_CUIT`, `LEGAL_ADDRESS`, `LEGAL_TAXES` y `MEMBERSHIP_PRICE_ARS`; mientras falten, la página muestra el texto entre corchetes. Al cambiar el texto, actualizá `TERMS_VERSION` y `TERMS_UPDATED` en [`lib/site.ts`](lib/site.ts).
 - Cada perfil puede mostrar WhatsApp, Instagram, Facebook y LinkedIn (opcionales). Si no sube foto, se usa el logo de la marca.
 - Al actualizar una base existente corré `npm run db:push` para crear las columnas nuevas de redes.
+
+## Mapa "Profesionales cerca tuyo" y localidades
+
+- El Inicio muestra un mapa de Google y, con "Usar mi ubicación" (o eligiendo una localidad), los profesionales más cercanos. La ubicación se calcula en el navegador: no se envía ni se guarda.
+- Para ver los marcadores en el mapa cargá `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (API "Maps JavaScript" de Google Cloud, restringida a tu dominio). Sin clave se muestra un mapa de Google sin marcadores, y la lista de cercanos funciona igual.
+- La cercanía se calcula con la localidad del profesional ([`lib/localidades.ts`](lib/localidades.ts), solo Santa Fe). Si falta una localidad, agregala a esa lista: mientras tanto el perfil aparece en el directorio pero no en el mapa.
+- Los términos tienen tres pestañas (términos, privacidad y preguntas frecuentes) en [`app/terminos/page.tsx`](app/terminos/page.tsx); "Quiénes somos" está en [`app/quienes-somos/page.tsx`](app/quienes-somos/page.tsx).

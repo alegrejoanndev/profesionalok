@@ -382,6 +382,15 @@ async function main() {
     check('las redes se normalizan a enlaces https y el WhatsApp a formato internacional', soc.res.status === 200 && soc.row?.instagram === 'https://www.instagram.com/mi.consulta' && soc.row?.facebook === 'https://www.facebook.com/mi.consulta' && soc.row?.linkedin === 'https://www.linkedin.com/in/ana-test' && soc.row?.whatsapp === '5493482111222', JSON.stringify(soc.row) + JSON.stringify(soc.json));
     const socBad = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { instagram: 'https://sitio-malo.com/x' } });
     check('un enlace de otro sitio en Instagram se rechaza', socBad.res.status === 400 && !!socBad.json.fieldErrors?.instagram && !socBad.row, JSON.stringify(socBad.json));
+    const otraProv = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { province: 'Córdoba' } });
+    check('solo se aceptan perfiles que atienden en Santa Fe (provincia distinta → 400)', otraProv.res.status === 400 && !!otraProv.json.fieldErrors?.province && !otraProv.row, JSON.stringify(otraProv.json));
+    {
+      const { LOCALITY_NAMES, findLocality, distanceKm } = await import('../lib/localidades');
+      check('las localidades sugeridas son solo de Santa Fe (sin Corrientes, Resistencia ni Paraná)', LOCALITY_NAMES.includes('Reconquista') && LOCALITY_NAMES.includes('Romang') && !LOCALITY_NAMES.some((n) => ['Corrientes', 'Resistencia', 'Paraná'].includes(n)));
+      const rec = findLocality('reconquista'), vo = findLocality('Villa Ocampo'), ros = findLocality('ROSARIO');
+      check('se encuentra una localidad sin importar tildes ni mayúsculas', !!rec && !!vo && !!ros && findLocality('Córdoba') === null);
+      check('la distancia en línea recta es razonable (Reconquista–Villa Ocampo ≈ 75 km; Reconquista–Rosario ≈ 430 km)', Math.abs(distanceKm(rec!, vo!) - 75) < 15 && Math.abs(distanceKm(rec!, ros!) - 430) < 40);
+    }
     check('el checkout se creó CON mes gratis', JSON.stringify(ok1.body?.auto_recurring?.free_trial) === JSON.stringify({ frequency: 1, frequency_type: 'months' }), JSON.stringify(ok1.body));
     const subOk = (await get(ok1.row!.id)).s;
     check('la suscripción nace con prueba y sin activar el perfil todavía', subOk.hasTrial === true && ok1.row?.status === 'PENDING_PAYMENT');

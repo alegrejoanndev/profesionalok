@@ -26,7 +26,7 @@ FAKE = [['1234', 'GÓMEZ, ANA MARÍA', 'RECONQUISTA'], ['R777', 'PÉREZ, LUCÍA'
 
 # Reescribe enlaces para el mini navegador de la vista previa y devuelve el contenido de <main>
 REWRITE = """() => {
-  const MAP = {'/': 'home', '/profesionales': 'profesionales', '/asociar': 'asociar', '/contacto': 'contacto', '/terminos': 'terminos'};
+  const MAP = {'/': 'home', '/profesionales': 'profesionales', '/asociar': 'asociar', '/contacto': 'contacto', '/terminos': 'terminos', '/quienes-somos': 'quienes'};
   document.querySelectorAll('a[href]').forEach((a) => {
     const h = a.getAttribute('href');
     if (/^(mailto:|tel:|https?:)/.test(h)) { if (/wa\\.me|whatsapp/.test(h)) a.setAttribute('target', '_blank'); return; }
@@ -49,7 +49,7 @@ def fill_step1(pg, prov='Santa Fe', lic='1234', last='Gómez'):
     pg.locator('fieldset', has_text='Rango etario').locator('label').first.click()
     pg.locator('fieldset', has_text='Modalidad de atención').locator('label').first.click()
     pg.locator('input[autocomplete="address-level2"]').fill('Reconquista')
-    pg.locator('main select').nth(1).select_option(label='Santa Fe')
+    assert pg.locator('main select').count() == 1, 'la provincia donde atiende ya no es un selector (es siempre Santa Fe)'
 
 
 def dialog_html(pg):
@@ -91,7 +91,7 @@ def main():
               wa: document.querySelector('a[data-whatsapp]').outerHTML,
               cls: document.body.className })""")
             pages = {'home': pg.evaluate(CAPTURE)}
-            for key, path in [('profesionales', '/profesionales'), ('contacto', '/contacto'), ('terminos', '/terminos')]:
+            for key, path in [('profesionales', '/profesionales'), ('contacto', '/contacto'), ('terminos', '/terminos'), ('quienes', '/quienes-somos')]:
                 pg.goto(BASE + path); pg.wait_for_load_state('networkidle')
                 pages[key] = pg.evaluate(CAPTURE)
 

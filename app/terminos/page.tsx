@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 import { LEGAL, SITE, TERMS_UPDATED, TERMS_VERSION } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Términos y condiciones y políticas de privacidad' };
+export const metadata: Metadata = { title: 'Términos y condiciones, privacidad y preguntas frecuentes' };
 
 type Block = { p: string } | { list: string[] } | { h: string };
 type Section = { id: string; title: string; blocks: Block[] };
+type Faq = { q: string; a: string };
 
 const NAME = SITE.name;
 
@@ -222,6 +223,81 @@ const PRIVACY: Section[] = [
   },
 ];
 
+/** PREGUNTAS FRECUENTES (redactadas a partir de los términos y de la política de privacidad). */
+const FAQ_PEOPLE: Faq[] = [
+  {
+    q: `¿Qué es ${NAME}?`,
+    a: `Somos una red que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla. Es un directorio en línea de profesionales de la salud mental matriculados: cada persona elige a quién contactar.`,
+  },
+  {
+    q: '¿Tiene costo buscar y contactar a un profesional?',
+    a: 'No. Te contactás directamente con el profesional que elegís, sin intermediarios ni comisiones. Los honorarios los acordás con cada profesional.',
+  },
+  {
+    q: '¿Puedo sacar un turno desde el sitio?',
+    a: `No. ${NAME} es un espacio de difusión: no concerta ni cobra turnos ni brinda atención. La consulta ocurre fuera del sitio, por WhatsApp o por el medio que el profesional ofrezca.`,
+  },
+  {
+    q: '¿Cómo sé que el profesional está matriculado?',
+    a: 'Cada perfil tiene su matrícula verificada. Las matrículas de Santa Fe se verifican con la lista de matriculados del Colegio de Psicólogos de la Provincia de Santa Fe antes de publicar el perfil; las de otras provincias las verifica una persona del equipo. Aun así, cada profesional es responsable de mantener su matrícula vigente.',
+  },
+  {
+    q: '¿Cómo funciona el mapa de profesionales cercanos?',
+    a: 'Si tocás “Usar mi ubicación”, tu navegador te pide permiso y calculamos qué profesionales están más cerca. Tu ubicación se usa solo en tu navegador: no la guardamos ni la enviamos. También podés elegir tu localidad de una lista.',
+  },
+  {
+    q: '¿Guardan información sobre mi salud?',
+    a: `No. ${NAME} no pide ni guarda información sobre la salud de quienes lo visitan. Si nos escribís por el formulario de contacto, solo guardamos tu nombre, tu email y el mensaje, para responderte.`,
+  },
+  {
+    q: '¿Es un servicio de emergencias?',
+    a: 'No. Ante una urgencia médica, comunicate con el sistema de emergencias de tu zona.',
+  },
+  {
+    q: '¿Hay profesionales de otras provincias?',
+    a: 'Por ahora el directorio muestra profesionales que atienden en localidades de la provincia de Santa Fe.',
+  },
+];
+
+const FAQ_PROS: Faq[] = [
+  {
+    q: '¿Cómo sumo mi perfil?',
+    a: 'En tres pasos: tus datos (matrícula, especialidades, edades que atendés y modalidad), tu foto y tus redes, y tu suscripción mensual. La matrícula se verifica antes del pago.',
+  },
+  {
+    q: '¿Cuánto cuesta y cómo funciona el mes gratis?',
+    a: `La suscripción mensual es de ${LEGAL.price} pesos argentinos ${LEGAL.taxes}, con débito automático a través de Mercado Pago. La primera suscripción incluye 30 días corridos de prueba gratuita, por única vez: durante la prueba no se cobra nada y el primer débito se produce al finalizar. Si cancelás antes de que termine, no se te cobra.`,
+  },
+  {
+    q: '¿Tengo que subir mi título?',
+    a: 'No. Solo verificamos tu matrícula. La foto de perfil es opcional: si no subís una, mostramos el logo de la plataforma.',
+  },
+  {
+    q: '¿Qué pasa si no tengo matrícula de Santa Fe?',
+    a: 'El alta continúa y una persona del equipo verifica tu matrícula antes de publicar el perfil. Para aparecer en el directorio tenés que atender en una localidad de Santa Fe.',
+  },
+  {
+    q: '¿Qué pasa si un cobro es rechazado?',
+    a: 'Tu perfil se oculta del directorio de inmediato y te avisamos al email registrado. Mercado Pago reintenta el cobro durante un período limitado: si se aprueba, el perfil vuelve a publicarse. Si todos los reintentos fallan, la suscripción se cancela y podés volver a suscribirte desde el enlace que recibís por email.',
+  },
+  {
+    q: '¿Cómo cancelo mi suscripción?',
+    a: `En cualquier momento, desde tu cuenta de Mercado Pago o escribiendo a ${SITE.contactEmail}. La cancelación detiene los cobros futuros.`,
+  },
+  {
+    q: '¿Qué datos míos se muestran en el perfil?',
+    a: 'Tu nombre, profesión, localidad, número de matrícula, especialidades, corrientes, edades que atendés, modalidad, obras sociales y, si los cargás, tu foto, tu WhatsApp y tus redes. Tu DNI o CUIT se usa solo para consultar el padrón oficial y no se almacena ni se muestra.',
+  },
+  {
+    q: '¿Puedo agregar mis redes sociales?',
+    a: 'Sí: WhatsApp, Instagram, Facebook y LinkedIn son opcionales. Podés escribir el enlace o solo tu usuario.',
+  },
+  {
+    q: '¿Qué contenido está prohibido?',
+    a: 'Publicar información engañosa, ofrecer tratamientos prohibidos o promesas de resultados garantizados, o cualquier contenido contrario a las normas de ética de tu profesión.',
+  },
+];
+
 const hasPlaceholders = [LEGAL.operator, LEGAL.cuit, LEGAL.address, LEGAL.taxes, LEGAL.price].some((x) => x.startsWith('['));
 
 function Render({ blocks }: { blocks: Block[] }) {
@@ -229,7 +305,7 @@ function Render({ blocks }: { blocks: Block[] }) {
     <>
       {blocks.map((b, i) =>
         'h' in b ? (
-          <h3 key={i} className="mt-6 text-base font-semibold">{b.h}</h3>
+          <h4 key={i} className="mt-6 text-base font-semibold">{b.h}</h4>
         ) : 'list' in b ? (
           <ul key={i} className="mt-3 list-disc space-y-1 pl-6 leading-relaxed text-ink-soft">
             {b.list.map((li) => <li key={li}>{li}</li>)}
@@ -242,71 +318,112 @@ function Render({ blocks }: { blocks: Block[] }) {
   );
 }
 
+function Index({ sections }: { sections: Section[] }) {
+  return (
+    <ul className="mb-10 grid gap-x-8 gap-y-1 rounded-[24px] bg-mint/60 p-5 text-sm sm:grid-cols-2">
+      {sections.map((s) => (
+        <li key={s.id}><a href={`#${s.id}`} className="block py-1 font-medium transition hover:underline">{s.title}</a></li>
+      ))}
+    </ul>
+  );
+}
+
+function FaqGroup({ title, items }: { title: string; items: Faq[] }) {
+  return (
+    <section className="mb-12">
+      <h3 className="mb-4 text-xl font-semibold">{title}</h3>
+      <div className="divide-y divide-ink/10 rounded-[24px] border border-ink/10 bg-white">
+        {items.map((f) => (
+          <details key={f.q} className="group px-5 py-4 sm:px-6">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <span>{f.q}</span>
+              <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lime text-lg leading-none transition-transform duration-200 group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-3 max-w-[70ch] leading-relaxed text-ink-soft">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Pestañas con radios (sin JavaScript): los tres <input> van primero y el resto reacciona con peer-checked.
+const TAB = 'cursor-pointer select-none rounded-full border border-ink/15 bg-white px-5 py-2.5 text-sm font-semibold transition duration-200 hover:border-ink/40';
+
 export default function TerminosPage() {
   return (
     <>
       <PageHeader
         title="Términos y condiciones"
-        intro={`Y políticas de privacidad · Última actualización: ${TERMS_UPDATED} · Versión ${TERMS_VERSION}`}
+        intro={`Políticas de privacidad y preguntas frecuentes · Última actualización: ${TERMS_UPDATED} · Versión ${TERMS_VERSION}`}
         tone="text-lime"
       />
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[280px_1fr]">
-        <nav aria-label="Índice" className="hidden h-fit lg:sticky lg:top-24 lg:block">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink-soft">I. Términos y condiciones</p>
-          <ul className="space-y-1 border-l border-ink/15 pl-4 text-sm">
-            {TERMS.map((s) => (
-              <li key={s.id}><a href={`#${s.id}`} className="block py-1 text-ink-soft transition hover:text-ink">{s.title}</a></li>
-            ))}
-          </ul>
-          <p className="mb-2 mt-6 text-xs font-semibold uppercase tracking-widest text-ink-soft">II. Políticas de privacidad</p>
-          <ul className="space-y-1 border-l border-ink/15 pl-4 text-sm">
-            {PRIVACY.map((s) => (
-              <li key={s.id}><a href={`#${s.id}`} className="block py-1 text-ink-soft transition hover:text-ink">{s.title}</a></li>
-            ))}
-          </ul>
-        </nav>
+      <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+        {hasPlaceholders && (
+          <p role="note" className="mb-8 rounded-2xl bg-lime px-5 py-4 text-sm font-medium leading-relaxed">
+            Faltan completar los datos entre corchetes (razón social, CUIT, domicilio, monto e impuestos): se cargan con las
+            variables LEGAL_NAME, LEGAL_CUIT, LEGAL_ADDRESS, LEGAL_TAXES y MEMBERSHIP_PRICE_ARS antes de publicar el sitio.
+          </p>
+        )}
 
-        <div className="max-w-[72ch]">
-          {hasPlaceholders && (
-            <p role="note" className="mb-10 rounded-2xl bg-lime px-5 py-4 text-sm font-medium leading-relaxed">
-              Faltan completar los datos entre corchetes (razón social, CUIT, domicilio, monto e impuestos): se cargan con las
-              variables LEGAL_NAME, LEGAL_CUIT, LEGAL_ADDRESS, LEGAL_TAXES y MEMBERSHIP_PRICE_ARS antes de publicar el sitio.
+        <div className="flex flex-wrap gap-2">
+          <input type="radio" name="tab-legal" id="tab-terminos" defaultChecked className="peer/t sr-only" aria-label="Términos y condiciones" />
+          <input type="radio" name="tab-legal" id="tab-privacidad" className="peer/p sr-only" aria-label="Políticas de privacidad" />
+          <input type="radio" name="tab-legal" id="tab-faq" className="peer/f sr-only" aria-label="Preguntas frecuentes" />
+
+          <label htmlFor="tab-terminos" className={`${TAB} peer-checked/t:border-ink peer-checked/t:bg-lime peer-focus-visible/t:outline peer-focus-visible/t:outline-[3px] peer-focus-visible/t:outline-offset-2`}>
+            Términos y condiciones
+          </label>
+          <label htmlFor="tab-privacidad" className={`${TAB} peer-checked/p:border-ink peer-checked/p:bg-lime peer-focus-visible/p:outline peer-focus-visible/p:outline-[3px] peer-focus-visible/p:outline-offset-2`}>
+            Políticas de privacidad
+          </label>
+          <label htmlFor="tab-faq" className={`${TAB} peer-checked/f:border-ink peer-checked/f:bg-lime peer-focus-visible/f:outline peer-focus-visible/f:outline-[3px] peer-focus-visible/f:outline-offset-2`}>
+            Preguntas frecuentes
+          </label>
+
+          {/* ───── Términos y condiciones ───── */}
+          <div className="mt-8 hidden w-full max-w-[72ch] peer-checked/t:block">
+            <p className="mb-8 leading-relaxed text-ink-soft">
+              Al acceder y utilizar este servicio, usted acepta y accede a estar obligado por los términos y disposiciones.
+              Asimismo, al utilizar nuestro servicio particulares, usted estará sujeto a toda regla o guía de uso
+              correspondiente que se haya publicado para dicho servicio. Toda participación en este servicio constituirá la
+              aceptación de estos Términos y Condiciones, y Políticas de Privacidad. Si no acepta cumplir con lo anterior,
+              por favor, no lo utilice.
             </p>
-          )}
+            <Index sections={TERMS} />
+            {TERMS.map((s) => (
+              <section key={s.id} id={s.id} className="mb-10 scroll-mt-24">
+                <h3 className="text-xl font-semibold">{s.title}</h3>
+                <Render blocks={s.blocks} />
+              </section>
+            ))}
+          </div>
 
-          <p className="mb-10 leading-relaxed text-ink-soft">
-            Al acceder y utilizar este servicio, usted acepta y accede a estar obligado por los términos y disposiciones.
-            Asimismo, al utilizar nuestro servicio particulares, usted estará sujeto a toda regla o guía de uso
-            correspondiente que se haya publicado para dicho servicio. Toda participación en este servicio constituirá la
-            aceptación de estos Términos y Condiciones, y Políticas de Privacidad. Si no acepta cumplir con lo anterior,
-            por favor, no lo utilice.
-          </p>
+          {/* ───── Políticas de privacidad ───── */}
+          <div className="mt-8 hidden w-full max-w-[72ch] peer-checked/p:block">
+            <p className="mb-8 leading-relaxed text-ink-soft">
+              Esta Política de Privacidad describe nuestras políticas y procedimientos sobre la recopilación, uso y
+              divulgación de su información cuando utiliza el Servicio, y le informa sobre sus derechos de privacidad y cómo
+              la ley lo protege. Usamos sus datos personales para proporcionar y mejorar el Servicio. Al utilizar el
+              Servicio, usted acepta la recopilación y el uso de información de acuerdo con esta Política de Privacidad.
+            </p>
+            <Index sections={PRIVACY} />
+            {PRIVACY.map((s) => (
+              <section key={s.id} id={s.id} className="mb-10 scroll-mt-24">
+                <h3 className="text-xl font-semibold">{s.title}</h3>
+                <Render blocks={s.blocks} />
+              </section>
+            ))}
+          </div>
 
-          <h2 className="mb-8 text-2xl font-semibold">I. Términos y condiciones</h2>
-          {TERMS.map((s) => (
-            <section key={s.id} id={s.id} className="mb-10 scroll-mt-24">
-              <h3 className="text-xl font-semibold">{s.title}</h3>
-              <Render blocks={s.blocks} />
-            </section>
-          ))}
-
-          <h2 className="mb-4 mt-16 text-2xl font-semibold">II. Políticas de privacidad</h2>
-          <p className="mb-8 leading-relaxed text-ink-soft">
-            Esta Política de Privacidad describe nuestras políticas y procedimientos sobre la recopilación, uso y
-            divulgación de su información cuando utiliza el Servicio, y le informa sobre sus derechos de privacidad y cómo
-            la ley lo protege. Usamos sus datos personales para proporcionar y mejorar el Servicio. Al utilizar el
-            Servicio, usted acepta la recopilación y el uso de información de acuerdo con esta Política de Privacidad.
-          </p>
-          {PRIVACY.map((s) => (
-            <section key={s.id} id={s.id} className="mb-10 scroll-mt-24">
-              <h3 className="text-xl font-semibold">{s.title}</h3>
-              <Render blocks={s.blocks} />
-            </section>
-          ))}
-
-          <p className="text-sm text-ink-soft">
-            ¿Dudas? <Link href="/contacto" className="font-semibold text-ink underline underline-offset-4">Escribinos</Link>.
-          </p>
+          {/* ───── Preguntas frecuentes ───── */}
+          <div className="mt-8 hidden w-full peer-checked/f:block">
+            <FaqGroup title="Si buscás un profesional" items={FAQ_PEOPLE} />
+            <FaqGroup title="Si sos profesional" items={FAQ_PROS} />
+            <p className="text-sm text-ink-soft">
+              ¿No encontraste tu respuesta? <Link href="/contacto" className="font-semibold text-ink underline underline-offset-4">Escribinos</Link>.
+            </p>
+          </div>
         </div>
       </div>
     </>

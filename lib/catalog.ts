@@ -1,3 +1,5 @@
+import { LOCALITY_NAMES } from './localidades';
+
 /**
  * Catálogos del perfil y del buscador: rangos etarios, modalidad de atención, especialidades por profesión,
  * corrientes (orientaciones) y obras sociales. Es la fuente única para el formulario, el buscador, la
@@ -61,11 +63,8 @@ export const OBRAS_SOCIALES = [
 ];
 
 // ───────────── Localidades sugeridas en el buscador (se puede escribir cualquier otra) ─────────────
-export const LOCALITY_SUGGESTIONS = [
-  'Reconquista', 'Avellaneda', 'Romang', 'Villa Ocampo', 'Las Toscas', 'Villa Ana', 'Guadalupe Norte', 'Vera',
-  'Tostado', 'Calchaquí', 'San Javier', 'Esperanza', 'Rafaela', 'Santa Fe', 'Rosario', 'Venado Tuerto',
-  'Resistencia', 'Corrientes', 'Paraná',
-];
+// Solo localidades de la provincia de Santa Fe (ver lib/localidades.ts).
+export const LOCALITY_SUGGESTIONS = LOCALITY_NAMES;
 
 // ───────────── Zona con varias localidades: "Romang, Villa Ocampo" ─────────────
 /** Separa por coma, punto y coma, barra o " y ". Máximo 6 términos de 2+ letras. */

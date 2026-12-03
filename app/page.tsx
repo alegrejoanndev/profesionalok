@@ -4,9 +4,10 @@ import { BadgeCheck, MapPin, MessageCircle } from 'lucide-react';
 import { HeroStamp } from '@/components/HeroStamp';
 import { ProfessionalCard } from '@/components/ProfessionalCard';
 import { Seal } from '@/components/Seal';
+import { NearbyMap } from '@/components/NearbyMap';
 import { SearchBar } from '@/components/SearchBar';
 import { COLORS, type Tone } from '@/lib/colors';
-import { getFeaturedProfessionals, getLocalitySuggestions } from '@/lib/professionals';
+import { getFeaturedProfessionals, getLocalitySuggestions, getMapProfessionals } from '@/lib/professionals';
 import { trialMonths } from '@/lib/mercadopago';
 import { CTA, SITE } from '@/lib/site';
 
@@ -22,41 +23,19 @@ const VALUE_ITEMS: { icon: LucideIcon; seal: string; title: string; text: string
     icon: BadgeCheck,
     seal: COLORS.aqua,
     title: 'Matrícula verificada',
-    text: 'Verificamos la matrícula de cada profesional antes de publicar su perfil.',
+    text: 'Te conectamos con profesionales verificados mediante una plataforma accesible, transparente y confiable.',
   },
   {
     icon: MessageCircle,
     seal: COLORS.lime,
     title: 'Contacto directo',
-    text: 'Le escribís por WhatsApp al profesional, sin intermediarios y sin comisiones por turno.',
+    text: 'Te contactás directamente con el profesional que elegís, sin intermediarios ni comisiones.',
   },
   {
     icon: MapPin,
     seal: COLORS.lavender,
     title: 'Solo perfiles activos',
     text: 'Si una suscripción se interrumpe, el perfil sale del directorio hasta que se regularice.',
-  },
-];
-
-// EJEMPLOS: reemplazar por testimonios reales (con consentimiento) antes de publicar.
-const TESTIMONIALS = [
-  {
-    quote: 'Encontré un psicólogo cerca de casa en dos minutos y pude escribirle directo.',
-    name: 'Nombre y apellido',
-    role: 'Usuario del directorio',
-    bg: 'bg-white border border-ink/10',
-  },
-  {
-    quote: 'Desde que sumé mi perfil me llegan consultas de personas que antes no me conocían.',
-    name: 'Nombre y apellido',
-    role: 'Psicóloga',
-    bg: 'bg-lime md:translate-y-6',
-  },
-  {
-    quote: 'Me dio tranquilidad ver que la matrícula estaba verificada antes de contactar.',
-    name: 'Nombre y apellido',
-    role: 'Usuario del directorio',
-    bg: 'bg-lavender',
   },
 ];
 
@@ -70,7 +49,7 @@ const stepsFor = (trial: number) => [
 ];
 
 export default async function HomePage() {
-  const [featured, localities] = await Promise.all([getFeaturedProfessionals(4), getLocalitySuggestions()]);
+  const [featured, localities, mapPoints] = await Promise.all([getFeaturedProfessionals(4), getLocalitySuggestions(), getMapProfessionals()]);
   const trial = trialMonths();
   const STEPS = stepsFor(trial);
 
@@ -84,7 +63,7 @@ export default async function HomePage() {
           <div>
             <p className="font-serif text-xl italic text-ink-soft">{SITE.tagline}</p>
             <h1 className="mt-3 font-display text-[clamp(3.4rem,9.5vw,6.75rem)] leading-[.92] tracking-wide">
-              Encontrá el profesional de la salud mental.
+              Encontrá tu profesional de la salud mental.
             </h1>
             <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-soft">
               Cada perfil tiene su matrícula verificada.
@@ -148,12 +127,17 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-24">
           <div>
             <h2 id="valor" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              Un directorio donde la matrícula va primero
+              Somos una red que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla.
             </h2>
             <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-ink-soft">
-              Pensado para que cualquier persona encuentre atención psicológica sin vueltas, y para que cada
-              psicóloga o psicólogo tenga un lugar propio donde ser encontrado.
+              {SITE.name} conecta a las personas con profesionales matriculados de manera simple, rápida y segura.
             </p>
+            <Link
+              href="/quienes-somos"
+              className="mt-6 inline-block text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8 transition hover:decoration-4"
+            >
+              Conocé quiénes somos
+            </Link>
           </div>
 
           <ul className="space-y-7">
@@ -176,22 +160,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ───────── Testimonios ───────── */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="testimonios">
-        <h2 id="testimonios" className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Lo que cuentan quienes ya lo usan
+      {/* ───────── Mapa: profesionales cerca tuyo ───────── */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="cerca">
+        <h2 id="cerca" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Profesionales cerca tuyo
         </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3 md:pb-6">
-          {TESTIMONIALS.map((t) => (
-            <figure key={t.quote} className={`flex flex-col justify-between rounded-[28px] p-7 ${t.bg}`}>
-              <blockquote className="font-serif text-xl italic leading-relaxed">“{t.quote}”</blockquote>
-              <figcaption className="mt-6 text-sm">
-                <span className="font-semibold">{t.name}</span>
-                <span className="block text-ink-soft">{t.role}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-ink-soft">
+          Compartí tu ubicación y te mostramos en Google Maps los profesionales más cercanos.
+        </p>
+        <NearbyMap points={mapPoints} mapsKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || undefined} />
       </section>
 
       {/* ───────── Para profesionales ───────── */}
