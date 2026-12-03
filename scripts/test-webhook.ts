@@ -382,6 +382,22 @@ async function main() {
     check('las redes se normalizan a enlaces https y el WhatsApp a formato internacional', soc.res.status === 200 && soc.row?.instagram === 'https://www.instagram.com/mi.consulta' && soc.row?.facebook === 'https://www.facebook.com/mi.consulta' && soc.row?.linkedin === 'https://www.linkedin.com/in/ana-test' && soc.row?.whatsapp === '5493482111222', JSON.stringify(soc.row) + JSON.stringify(soc.json));
     const socBad = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { instagram: 'https://sitio-malo.com/x' } });
     check('un enlace de otro sitio en Instagram se rechaza', socBad.res.status === 400 && !!socBad.json.fieldErrors?.instagram && !socBad.row, JSON.stringify(socBad.json));
+    check('sin consultorio cargado: no se guarda dirección ni coordenadas', ok1.row?.officeAddress === null && ok1.row?.officeLat === null && ok1.row?.officeMapsUrl === null);
+    const ofi = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { officeAddress: 'San Martín 1234', officeMapsUrl: 'https://www.google.com/maps/place/Consultorio/@-29.1469,-59.6498,17z/data=!3m1' } });
+    check('el consultorio se guarda con dirección, enlace y coordenadas del enlace de Google Maps', ofi.res.status === 200 && ofi.row?.officeAddress === 'San Martín 1234' && Math.abs((ofi.row?.officeLat ?? 0) + 29.1469) < 1e-6 && Math.abs((ofi.row?.officeLng ?? 0) + 59.6498) < 1e-6 && !!ofi.row?.officeMapsUrl, JSON.stringify(ofi.row) + JSON.stringify(ofi.json));
+    const ofiSolo = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { officeAddress: 'Belgrano 55' } });
+    check('solo con la dirección el alta funciona (sin coordenadas si no hay clave de geocodificación)', ofiSolo.res.status === 200 && ofiSolo.row?.officeAddress === 'Belgrano 55' && ofiSolo.row?.officeLat === null, JSON.stringify(ofiSolo.json));
+    const ofiMalo = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { officeMapsUrl: 'https://sitio-malo.com/maps/@-29.1,-59.6' } });
+    check('un enlace que no es de Google Maps se rechaza', ofiMalo.res.status === 400 && !!ofiMalo.json.fieldErrors?.officeMapsUrl && !ofiMalo.row, JSON.stringify(ofiMalo.json));
+    {
+      const { parseMapsCoords, normalizeMapsUrl, officeLink } = await import('../lib/office');
+      const c1 = parseMapsCoords('https://www.google.com/maps/place/X/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d-29.1500!4d-59.6600');
+      const c2 = parseMapsCoords('https://www.google.com/maps?q=-31.6333,-60.7000');
+      check('se leen las coordenadas de distintos formatos de enlace de Google Maps', !!c1 && Math.abs(c1.lat + 29.15) < 1e-6 && !!c2 && Math.abs(c2.lng + 60.7) < 1e-6);
+      check('coordenadas fuera de Santa Fe se descartan', parseMapsCoords('https://www.google.com/maps/@-34.6037,-58.3816,15z') === null && parseMapsCoords('https://www.google.com/maps/@40.4168,-3.7038,12z') === null);
+      check('solo se aceptan enlaces de Google Maps (https)', normalizeMapsUrl('maps.app.goo.gl/abc123') === 'https://maps.app.goo.gl/abc123' && normalizeMapsUrl('https://evil.com/maps') === null && normalizeMapsUrl('javascript:alert(1)') === null && normalizeMapsUrl('https://www.google.com/search?q=x') === null && normalizeMapsUrl('') === '');
+      check('"Cómo llegar" cae en una búsqueda de la dirección si no hay enlace ni coordenadas', officeLink({ address: 'Belgrano 55', mapsUrl: null, lat: null, lng: null, city: 'Romang' })?.includes('query=Belgrano%2055%2C%20Romang') === true);
+    }
     const otraProv = await onboard(`9${crypto.randomBytes(2).toString('hex')}`, '12345678', { extra: { province: 'Córdoba' } });
     check('solo se aceptan perfiles que atienden en Santa Fe (provincia distinta → 400)', otraProv.res.status === 400 && !!otraProv.json.fieldErrors?.province && !otraProv.row, JSON.stringify(otraProv.json));
     {

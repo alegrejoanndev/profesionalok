@@ -251,3 +251,9 @@ El generador recorre el sitio real y comprueba por el camino que el paso de foto
 - Para ver los marcadores en el mapa cargá `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (API "Maps JavaScript" de Google Cloud, restringida a tu dominio). Sin clave se muestra un mapa de Google sin marcadores, y la lista de cercanos funciona igual.
 - La cercanía se calcula con la localidad del profesional ([`lib/localidades.ts`](lib/localidades.ts), solo Santa Fe). Si falta una localidad, agregala a esa lista: mientras tanto el perfil aparece en el directorio pero no en el mapa.
 - Los términos tienen tres pestañas (términos, privacidad y preguntas frecuentes) en [`app/terminos/page.tsx`](app/terminos/page.tsx); "Quiénes somos" está en [`app/quienes-somos/page.tsx`](app/quienes-somos/page.tsx).
+
+## Consultorio, contacto y filtros
+
+- En el alta, el paso 2 permite (opcional) cargar la dirección del consultorio y un enlace de Google Maps. Se muestra en la tarjeta ("Cómo llegar") y, si hay coordenadas, el marcador exacto va en el mapa del Inicio. Al actualizar una base existente corré `npm run db:push`.
+- "Contacto" ahora vive dentro de **Quiénes somos** (`/contacto` redirige ahí) junto con las **Preguntas frecuentes** ([`components/Faq.tsx`](components/Faq.tsx)). Las consultas se guardan y se envían siempre a profesionalesok.rqta@gmail.com; para que el mail salga hace falta `RESEND_API_KEY` y verificar el dominio del remitente en Resend (sin clave quedan guardados en `.emails/`).
+- El buscador muestra todos los filtros a la vista: localidad, nombre, edad, modalidad, todas las especialidades, corriente, obra social/prepaga y "con consultorio". Las listas están en [`lib/catalog.ts`](lib/catalog.ts).

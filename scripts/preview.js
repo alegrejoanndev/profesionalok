@@ -10,13 +10,14 @@
 
   /* ---------- directorio: filtros ---------- */
   var dirForm=page('profesionales').querySelector('form');
-  var FIELDS=['zona','especialidad','corriente','obra','modalidad'];
+  var FIELDS=['zona','nombre','especialidad','corriente','obra','modalidad'];
   function panel(){return dirForm.querySelector('[id$="-mas"]')}
   function openPanel(on){var p=panel();if(!p)return;p.classList.toggle('grid',on);p.classList.toggle('hidden',!on);
     var b=dirForm.querySelector('button[aria-controls]');if(b)b.setAttribute('aria-expanded',String(on))}
   function applyQuery(q){
     var sp=new URLSearchParams(q||''),adv=false;
-    FIELDS.forEach(function(n){var el=dirForm.elements[n];if(el){el.value=sp.get(n)||'';if(sp.get(n)&&/^(especialidad|corriente|obra|modalidad)$/.test(n))adv=true}});
+    FIELDS.forEach(function(n){var el=dirForm.elements[n];if(el){el.value=sp.get(n)||''}});
+    var cons=dirForm.elements['consultorio'];if(cons)cons.checked=sp.get('consultorio')==='1';
     var ed=sp.get('edad')||'';
     [].forEach.call(dirForm.querySelectorAll('input[name=edad]'),function(r){r.checked=(r.value===ed)});
     openPanel(adv);
@@ -25,6 +26,8 @@
   function filter(){
     var v={};FIELDS.forEach(function(n){var el=dirForm.elements[n];v[n]=el?el.value:''});
     var edr=dirForm.querySelector('input[name=edad]:checked');v.edad=edr?edr.value:'';
+    var cons=dirForm.elements['consultorio'];v.consultorio=cons&&cons.checked;
+    var nom=norm(v.nombre).trim();
     var zonas=parseZonas(v.zona),shown=0;
     [].forEach.call(page('profesionales').querySelectorAll('article[data-pv-card]'),function(a){
       var ok=true,esp=JSON.parse(a.dataset.esp),cor=JSON.parse(a.dataset.corr),obr=JSON.parse(a.dataset.obra);
@@ -34,6 +37,8 @@
       if(v.edad&&a.dataset.edad.split(',').indexOf(v.edad)<0)ok=false;
       if(v.modalidad&&a.dataset.mod!==v.modalidad&&a.dataset.mod!=='AMBAS')ok=false;
       if(zonas.length){var z=norm(a.dataset.zona);ok=ok&&zonas.some(function(t){return z.indexOf(t)>=0})}
+      if(nom){var h=a.querySelector('h3,h2');ok=ok&&norm(h?h.textContent:a.textContent).indexOf(nom)>=0}
+      if(v.consultorio&&!/Cómo llegar/.test(a.textContent))ok=false;
       a.style.display=ok?'':'none'; if(ok)shown++;
     });
     var c=[].filter.call(page('profesionales').querySelectorAll('p'),function(p){return /^\d+ (profesional|psicólog)/.test(p.textContent.trim())})[0];

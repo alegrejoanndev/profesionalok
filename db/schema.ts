@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -68,6 +69,10 @@ export const professionals = pgTable(
     bio: text('bio'),
 
     // Redes y contacto opcionales (se muestran en la tarjeta del perfil). Siempre enlaces https a la red correspondiente.
+    officeAddress: text('office_address'), // consultorio (opcional): dirección escrita
+    officeMapsUrl: text('office_maps_url'), // enlace de Google Maps (opcional)
+    officeLat: doublePrecision('office_lat'), // coordenadas del consultorio, si se pudieron obtener
+    officeLng: doublePrecision('office_lng'),
     whatsapp: text('whatsapp'), // solo dígitos, formato internacional; si falta se usa `phone`
     instagram: text('instagram'),
     facebook: text('facebook'),

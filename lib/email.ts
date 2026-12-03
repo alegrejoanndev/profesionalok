@@ -3,7 +3,7 @@ import path from 'node:path';
 import { COLORS } from './colors';
 import { SITE } from './site';
 
-type Mail = { to: string; subject: string; html: string; text: string };
+type Mail = { to: string; subject: string; html: string; text: string; replyTo?: string };
 
 /** Sin RESEND_API_KEY los mails no se pierden: se guardan como HTML en ./.emails para poder revisarlos. */
 async function saveToDisk(mail: Mail) {
@@ -30,6 +30,7 @@ export async function send(mail: Mail) {
       subject: mail.subject,
       html: mail.html,
       text: mail.text,
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
     }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
@@ -89,10 +90,10 @@ export async function sendSubscriptionCancelledEmail(p: { to: string; firstName:
 
 /** Aviso interno cuando alguien completa el formulario de Contacto. */
 export async function sendContactNotification(m: { name: string; email: string; topic: string; message: string }) {
-  const to = process.env.CONTACT_TO || SITE.contactEmail;
-  if (!to) return;
+  // Las consultas llegan siempre al correo oficial del sitio. "Responder" contesta a quien escribió (reply_to).
   await send({
-    to,
+    to: SITE.contactEmail,
+    replyTo: m.email,
     subject: `Contacto web (${m.topic}): ${m.name}`,
     html: `<p><strong>${esc(m.name)}</strong> &lt;${esc(m.email)}&gt;</p><p>Tema: ${esc(m.topic)}</p><p style="white-space:pre-wrap">${esc(m.message)}</p>`,
     text: `${m.name} <${m.email}>\nTema: ${m.topic}\n\n${m.message}`,

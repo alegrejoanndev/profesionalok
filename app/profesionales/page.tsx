@@ -17,7 +17,7 @@ const PAGE_SIZE = 12;
 type Props = {
   searchParams: Promise<{
     profesion?: string; especialidad?: string; edad?: string; corriente?: string; obra?: string;
-    modalidad?: string; zona?: string; page?: string;
+    modalidad?: string; zona?: string; nombre?: string; consultorio?: string; page?: string;
   }>;
 };
 
@@ -35,9 +35,11 @@ export default async function DirectorioPage({ searchParams }: Props) {
   const obra = clean(sp.obra) && OBRAS_SOCIALES.includes(clean(sp.obra)!) ? clean(sp.obra) : undefined;
   const modalidad = sp.modalidad === 'PRESENCIAL' || sp.modalidad === 'ONLINE' ? sp.modalidad : undefined;
   const zona = clean(sp.zona, 120);
+  const nombre = clean(sp.nombre, 60);
+  const consultorio = sp.consultorio === '1' ? '1' : undefined;
   const page = Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1);
 
-  const filters = { especialidad, edad, corriente, obra, modalidad, zona };
+  const filters = { especialidad, edad, corriente, obra, modalidad, zona, nombre, consultorio };
   const { items, total, demo } = await searchProfessionals({ ...filters, page, pageSize: PAGE_SIZE });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const qs = (p: number) => {
@@ -54,6 +56,8 @@ export default async function DirectorioPage({ searchParams }: Props) {
     obra,
     modalidad && MODALITIES.find((m) => m.value === modalidad)?.label,
     ...parseZonas(zona),
+    nombre && `“${nombre}”`,
+    consultorio && 'Con consultorio en el mapa',
   ].filter(Boolean) as string[];
 
   return (
@@ -64,7 +68,7 @@ export default async function DirectorioPage({ searchParams }: Props) {
       />
 
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-        <div className="max-w-3xl">
+        <div>
           <SearchBar key={JSON.stringify(filters)} initial={filters} localities={localities} extraSpecialties={custom.specialties} extraApproaches={custom.corrientes} />
         </div>
 

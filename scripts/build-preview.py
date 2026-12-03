@@ -26,7 +26,7 @@ FAKE = [['1234', 'GÓMEZ, ANA MARÍA', 'RECONQUISTA'], ['R777', 'PÉREZ, LUCÍA'
 
 # Reescribe enlaces para el mini navegador de la vista previa y devuelve el contenido de <main>
 REWRITE = """() => {
-  const MAP = {'/': 'home', '/profesionales': 'profesionales', '/asociar': 'asociar', '/contacto': 'contacto', '/terminos': 'terminos', '/quienes-somos': 'quienes'};
+  const MAP = {'/': 'home', '/profesionales': 'profesionales', '/asociar': 'asociar', '/contacto': 'quienes', '/terminos': 'terminos', '/quienes-somos': 'quienes'};
   document.querySelectorAll('a[href]').forEach((a) => {
     const h = a.getAttribute('href');
     if (/^(mailto:|tel:|https?:)/.test(h)) { if (/wa\\.me|whatsapp/.test(h)) a.setAttribute('target', '_blank'); return; }
@@ -37,6 +37,13 @@ REWRITE = """() => {
   });
 }"""
 CAPTURE = "() => { (%s)(); return document.querySelector('main#contenido').innerHTML; }" % REWRITE
+
+
+def expand_specialties(pg):
+    """En la vista previa no hay React: se muestran todas las especialidades y se quita el botón de "Ver más"."""
+    pg.evaluate("() => { const b = [...document.querySelectorAll('button[aria-expanded]')].find((x) => /^Ver las \\d+ especialidades/.test(x.textContent.trim())); if (b) b.click(); }")
+    pg.wait_for_timeout(250)
+    pg.evaluate("() => { const b = [...document.querySelectorAll('button[aria-expanded]')].find((x) => /^Ver menos/.test(x.textContent.trim())); if (b) b.remove(); }")
 
 
 def fill_step1(pg, prov='Santa Fe', lic='1234', last='Gómez'):
@@ -90,10 +97,26 @@ def main():
               footer: document.querySelector('footer').outerHTML,
               wa: document.querySelector('a[data-whatsapp]').outerHTML,
               cls: document.body.className })""")
+            expand_specialties(pg)
             pages = {'home': pg.evaluate(CAPTURE)}
-            for key, path in [('profesionales', '/profesionales'), ('contacto', '/contacto'), ('terminos', '/terminos'), ('quienes', '/quienes-somos')]:
+            for key, path in [('profesionales', '/profesionales'), ('terminos', '/terminos'), ('quienes', '/quienes-somos')]:
                 pg.goto(BASE + path); pg.wait_for_load_state('networkidle')
+                if key == 'profesionales':
+                    expand_specialties(pg)
                 pages[key] = pg.evaluate(CAPTURE)
+
+            # Filtros nuevos del sitio real: nombre y consultorio
+            pg.goto(BASE + '/profesionales?nombre=luc%C3%ADa'); pg.wait_for_load_state('networkidle')
+            assert pg.locator('main article').count() == 1, 'el filtro por nombre no funciona'
+            pg.goto(BASE + '/profesionales?consultorio=1'); pg.wait_for_load_state('networkidle')
+            assert pg.locator('main article').count() == 1 and 'Cómo llegar' in pg.locator('main article').inner_text(), 'el filtro por consultorio no funciona'
+            pg.goto(BASE + '/'); pg.wait_for_load_state('networkidle')
+            home_t = pg.locator('main').inner_text()
+            for t in ['Comenzá tu búsqueda por localidad.', 'Nombre o apellido', 'Especialidad', 'Obra social o prepaga', 'Profesionales cerca tuyo', '¡Aprovechá el primer mes de la membresía gratis!', '¡Empezá la suscripción hoy!']:
+                assert t in home_t, 'falta en el inicio: ' + t
+            assert 'Solo perfiles activos' not in home_t and 'Armás tu perfil en tres pasos' not in home_t, 'quedaron textos viejos en el inicio'
+            m = re.search(r'Ver las (\d+) especialidades', home_t)
+            assert m and int(m.group(1)) >= 30, 'los filtros deben ofrecer muchas más especialidades'
 
             # Tarjetas del directorio: datos para filtrar
             def mark(html):
@@ -134,13 +157,14 @@ def main():
             pages['asociar2'] = pg.evaluate(CAPTURE)
             t2 = pg.locator('main').inner_text()
             assert 'Subí tu título' not in t2 and 'Título profesional' not in t2, 'el paso 2 ya no debe pedir el título'
+            assert 'Ubicación de tu consultorio' in t2 and 'Dirección del consultorio' in t2, 'falta el consultorio en el paso 2'
             assert 'Instagram' in t2 and 'Facebook' in t2 and 'LinkedIn' in t2 and 'WhatsApp' in t2, 'faltan las redes en el paso 2'
             assert pg.locator('input[type=file]').count() == 1, 'solo debe quedar el archivo de la foto'
             pg.locator('input[type=checkbox]').last.check()
             pg.get_by_role('button', name='Continuar').click(); pg.wait_for_timeout(400)
             assert 'Hoy pagás' in pg.locator('main').inner_text(), 'no llegó al paso 3'
             t3 = pg.locator('main').inner_text()
-            assert 'Empezá tu suscripción gratis hoy!' in t3, 'falta el botón de suscripción gratis'
+            assert '¡Empezá la suscripción hoy!' in t3, 'falta el botón de suscripción gratis'
             assert '1 mes' in t3 and '3 meses' not in t3, 'la prueba debe ser de 1 mes'
             pages['asociar3'] = pg.evaluate(CAPTURE)
 

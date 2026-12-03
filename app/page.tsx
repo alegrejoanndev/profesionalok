@@ -15,8 +15,6 @@ import { CTA, SITE } from '@/lib/site';
 export const revalidate = 60;
 
 const TONES: Tone[] = ['aqua', 'lime', 'lavender', 'mint'];
-const CHIP_HOVER = ['hover:bg-mint', 'hover:bg-lime', 'hover:bg-lavender'];
-const POPULAR = ['Infancias', 'Adolescencias', 'Terapia de pareja', 'Ansiedad y estrés', 'Duelo y pérdidas', 'Psicología clínica'];
 
 const VALUE_ITEMS: { icon: LucideIcon; seal: string; title: string; text: string }[] = [
   {
@@ -34,14 +32,14 @@ const VALUE_ITEMS: { icon: LucideIcon; seal: string; title: string; text: string
   {
     icon: MapPin,
     seal: COLORS.lavender,
-    title: 'Solo perfiles activos',
-    text: 'Si una suscripción se interrumpe, el perfil sale del directorio hasta que se regularice.',
+    title: 'Profesionales cerca tuyo',
+    text: 'Compartí tu ubicación y te mostramos en Google Maps los profesionales más cercanos.',
   },
 ];
 
 const stepsFor = (trial: number) => [
   { title: 'Tus datos', text: 'Matrícula, especialidades, edades que atendés y modalidad. Verificamos tu matrícula antes del pago.' },
-  { title: 'Tu foto y tus redes', text: 'Foto de perfil (opcional; si no, usamos el logo) y tus redes: WhatsApp, Instagram, Facebook y LinkedIn.' },
+  { title: 'Tu foto, redes y consultorio', text: 'Foto de perfil (opcional; si no, usamos el logo), tus redes y la ubicación de tu consultorio para el mapa.' },
   {
     title: 'Tu suscripción mensual',
     text: trial > 0 ? `${trial === 1 ? 'Primer mes gratis' : `Primeros ${trial} meses gratis`}, por única vez. Recién después, débito automático con Mercado Pago.` : 'Pagás con Mercado Pago, con débito automático mensual.',
@@ -59,7 +57,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden">
         <Seal className="pointer-events-none absolute -right-44 -top-32 h-[380px] w-[380px] text-mint sm:-right-52 sm:-top-44 sm:h-[680px] sm:w-[680px]" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.2fr_.8fr] lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-[1.2fr_.8fr] lg:pb-14 lg:pt-16">
           <div>
             <p className="font-serif text-xl italic text-ink-soft">{SITE.tagline}</p>
             <h1 className="mt-3 font-display text-[clamp(3.4rem,9.5vw,6.75rem)] leading-[.92] tracking-wide">
@@ -68,26 +66,14 @@ export default async function HomePage() {
             <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-soft">
               Cada perfil tiene su matrícula verificada.
             </p>
-
-            <div className="mt-8 max-w-2xl">
-              <SearchBar localities={localities} />
-            </div>
-
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Especialidades frecuentes">
-              {POPULAR.map((label, i) => (
-                <li key={label}>
-                  <Link
-                    href={`/profesionales?especialidad=${encodeURIComponent(label)}`}
-                    className={`inline-block rounded-full border border-ink/15 px-4 py-2 text-sm font-medium transition duration-200 hover:-translate-y-0.5 hover:border-transparent ${CHIP_HOVER[i % 3]}`}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <HeroStamp />
+        </div>
+
+        {/* Buscador y filtros, a todo el ancho */}
+        <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8 lg:pb-24">
+          <SearchBar localities={localities} />
         </div>
       </section>
 
@@ -179,13 +165,13 @@ export default async function HomePage() {
               ¿Sos psicóloga o psicólogo? Sumá tu perfil al directorio
             </h2>
             <p className="mt-4 max-w-[48ch] text-lg leading-relaxed">
-              {trial > 0 ? `${trial === 1 ? 'El primer mes es gratis' : `Los primeros ${trial} meses son gratis`}, por única vez, y recién después empezamos a cobrar la suscripción mensual con débito automático.` : 'Es una suscripción mensual con débito automático.'} Armás tu perfil en tres pasos.
+              {trial > 0 ? `¡Aprovechá ${trial === 1 ? 'el primer mes' : `los primeros ${trial} meses`} de la membresía gratis!` : 'Es una suscripción mensual con débito automático. Armás tu perfil en tres pasos.'}
             </p>
             <Link
               href={CTA.href}
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-pink px-7 py-4 text-base font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:bg-white active:translate-y-0"
             >
-              {trial > 0 ? 'Empezá tu suscripción gratis hoy!' : CTA.label}
+              {trial > 0 ? '¡Empezá la suscripción hoy!' : CTA.label}
             </Link>
           </div>
 

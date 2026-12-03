@@ -132,11 +132,12 @@ export function NearbyMap({ points, mapsKey }: { points: MapProfessional[]; maps
         </div>
         <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-ink-soft">
           Tu ubicación se usa solo en tu navegador para ordenar los profesionales por cercanía: no la guardamos ni la
-          enviamos. La distancia es aproximada, en línea recta hasta la localidad del profesional.
+          enviamos. La distancia es aproximada, en línea recta hasta el consultorio (o la localidad del profesional, si no cargó su dirección).
         </p>
       </div>
 
       <div className="min-w-0">
+        <p className="mb-3 text-sm font-semibold">Comenzá tu búsqueda por localidad.</p>
         <button
           type="button"
           onClick={useMyLocation}
@@ -186,7 +187,7 @@ export function NearbyMap({ points, mapsKey }: { points: MapProfessional[]; maps
                     <div className="min-w-0">
                       <p className="font-semibold leading-tight">{p.name}</p>
                       <p className="mt-0.5 text-sm text-ink-soft">
-                        {getProfession(p.profession)?.label ?? p.profession} · {p.city}
+                        {getProfession(p.profession)?.label ?? p.profession} · {p.address ? `${p.address}, ${p.city}` : p.city}
                       </p>
                     </div>
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-mint px-3 py-1 text-xs font-semibold">
@@ -203,7 +204,7 @@ export function NearbyMap({ points, mapsKey }: { points: MapProfessional[]; maps
                       <MessageCircle className="h-4 w-4" aria-hidden="true" /> Escribir
                     </a>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`}
+                      href={p.link}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold transition hover:bg-mint"

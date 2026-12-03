@@ -1,4 +1,4 @@
-import { BadgeCheck, HeartHandshake, MapPin, MessageCircle, Users, Video } from 'lucide-react';
+import { BadgeCheck, Building2, HeartHandshake, MapPin, MessageCircle, Users, Video } from 'lucide-react';
 import { Avatar } from './Avatar';
 import { SocialIcon } from './SocialIcons';
 import type { Tone } from '@/lib/colors';
@@ -6,6 +6,7 @@ import { ageLabel, modalityLabel } from '@/lib/catalog';
 import { LICENSE_SHORT, getProfession } from '@/lib/professions';
 import type { PublicProfessional } from '@/lib/professionals';
 import { SITE } from '@/lib/site';
+import { officeLink } from '@/lib/office';
 import { SOCIALS } from '@/lib/socials';
 
 const MAX_CHIPS = 3;
@@ -21,6 +22,7 @@ export function ProfessionalCard({ p, tone = 'aqua' }: { p: PublicProfessional; 
   const ages = AGE_ORDER.filter((a) => p.ageGroups.includes(a)).map(ageLabel);
   const obras = p.obrasSociales.slice(0, MAX_OBRAS);
   const redes = SOCIALS.filter((s) => p[s.kind]);
+  const comoLlegar = p.officeAddress || p.officeMapsUrl ? officeLink({ address: p.officeAddress, mapsUrl: p.officeMapsUrl, lat: p.officeLat, lng: p.officeLng, city: p.city }) : null;
 
   return (
     <article className="group flex h-full flex-col rounded-[28px] border border-ink/10 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_18px_40px_-24px_rgba(8,34,32,.5)]">
@@ -65,6 +67,18 @@ export function ProfessionalCard({ p, tone = 'aqua' }: { p: PublicProfessional; 
             {p.city}, {p.province}
           </dd>
         </div>
+        {comoLlegar && (
+          <div className="flex items-start gap-2">
+            <Building2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <dt className="sr-only">Consultorio</dt>
+            <dd className="leading-snug">
+              {p.officeAddress && <span>{p.officeAddress}. </span>}
+              <a href={comoLlegar} target="_blank" rel="noopener noreferrer" className="font-semibold underline decoration-pink decoration-2 underline-offset-4 transition hover:decoration-4">
+                Cómo llegar
+              </a>
+            </dd>
+          </div>
+        )}
         <div className="flex items-center gap-2">
           <Video className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <dt className="sr-only">Modalidad de atención</dt>

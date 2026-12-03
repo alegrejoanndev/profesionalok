@@ -35,7 +35,7 @@ export default async function RegularizarPage({ params }: { params: Promise<{ to
           <p className="max-w-[56ch] text-ink-soft">
             Si tu perfil sigue sin aparecer en el directorio, escribinos y lo resolvemos.
           </p>
-          <Link href="/contacto" className="mt-6 inline-flex rounded-full bg-aqua px-7 py-4 font-semibold transition hover:bg-lime">
+          <Link href="/quienes-somos#contacto" className="mt-6 inline-flex rounded-full bg-aqua px-7 py-4 font-semibold transition hover:bg-lime">
             Ir a Contacto
           </Link>
         </div>

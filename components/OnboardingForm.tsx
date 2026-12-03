@@ -24,6 +24,8 @@ type Values = {
   instagram: string;
   facebook: string;
   linkedin: string;
+  officeAddress: string;
+  officeMapsUrl: string;
   profession: string;
   licenses: Record<string, string>;
   licenseProvince: string;
@@ -41,14 +43,14 @@ type Errors = Record<string, string>;
 
 const EMPTY: Values = {
   firstName: '', lastName: '', email: '', phone: '', profession: DEFAULT_PROFESSION,
-  licenses: {}, licenseProvince: 'Santa Fe', city: '', province: 'Santa Fe', bio: '', dni: '', whatsapp: '', instagram: '', facebook: '', linkedin: '',
+  licenses: {}, licenseProvince: 'Santa Fe', city: '', province: 'Santa Fe', bio: '', dni: '', whatsapp: '', instagram: '', facebook: '', linkedin: '', officeAddress: '', officeMapsUrl: '',
   specialties: [], corrientes: [], ageGroups: [], modalidad: '', obrasSociales: [],
 };
 
-const STEPS = ['Tus datos', 'Foto y redes', 'Suscripción'] as const;
+const STEPS = ['Tus datos', 'Foto, redes y consultorio', 'Suscripción'] as const;
 
 /** Campos del paso 2: sus errores se muestran ahí y no frenan el paso 1. */
-const STEP2_FIELDS = ['whatsapp', 'instagram', 'facebook', 'linkedin'];
+const STEP2_FIELDS = ['whatsapp', 'instagram', 'facebook', 'linkedin', 'officeAddress', 'officeMapsUrl'];
 
 const input =
   'w-full rounded-2xl border border-ink/20 bg-white px-4 py-3 text-base outline-none transition focus:border-ink focus:ring-4 focus:ring-aqua/40 aria-[invalid=true]:border-[#B4125A]';
@@ -469,7 +471,7 @@ export function OnboardingForm({
       <div className="rounded-[32px] border border-ink/10 bg-white p-6 sm:p-9">
         <h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-2xl font-semibold outline-none">
           {step === 0 && 'Contanos quién sos'}
-          {step === 1 && 'Sumá tu foto y tus redes'}
+          {step === 1 && 'Sumá tu foto, tus redes y tu consultorio'}
           {step === 2 && (trialMonths > 0 ? `Empezá tus ${trialLabel} gratis` : 'Activá tu suscripción mensual')}
         </h2>
 
@@ -644,6 +646,21 @@ export function OnboardingForm({
             </div>
 
             <div>
+              <p className="text-sm font-medium">Ubicación de tu consultorio <span className="font-normal text-ink-soft">(opcional)</span></p>
+              <p className="mt-1 max-w-[60ch] text-sm text-ink-soft">
+                Se muestra en tu tarjeta de presentación y en el mapa de Google, para que te encuentren cerca. Podés saltear este paso.
+              </p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <Field error={errors.officeAddress} name="officeAddress" label="Dirección del consultorio" hint={`Calle y número. Se publica junto a tu localidad${v.city ? ` (${v.city})` : ''}.`}>
+                  <input className={input} autoComplete="off" placeholder="Ej: San Martín 1234" value={v.officeAddress} onChange={(e) => set('officeAddress', e.target.value)} {...aria('officeAddress')} />
+                </Field>
+                <Field error={errors.officeMapsUrl} name="officeMapsUrl" label="Enlace de Google Maps" hint="Buscá tu consultorio en Google Maps, tocá “Compartir” y pegá el enlace: así marcamos el lugar exacto.">
+                  <input className={input} inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="https://maps.app.goo.gl/…" value={v.officeMapsUrl} onChange={(e) => set('officeMapsUrl', e.target.value)} {...aria('officeMapsUrl')} />
+                </Field>
+              </div>
+            </div>
+
+            <div>
               <p className="text-sm font-medium">Redes y contacto <span className="font-normal text-ink-soft">(opcional)</span></p>
               <p className="mt-1 max-w-[60ch] text-sm text-ink-soft">
                 Se muestran en tu perfil para que te encuentren y te escriban. Podés escribir el enlace o solo tu usuario.
@@ -758,7 +775,7 @@ export function OnboardingForm({
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-pink px-8 py-4 text-base font-semibold transition hover:bg-lavender disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
-              {submitting ? 'Preparando tu pago…' : trialMonths > 0 ? 'Empezá tu suscripción gratis hoy!' : 'Suscribirme con Mercado Pago'}
+              {submitting ? 'Preparando tu pago…' : trialMonths > 0 ? '¡Empezá la suscripción hoy!' : 'Suscribirme con Mercado Pago'}
             </button>
           </div>
         )}
@@ -840,7 +857,7 @@ export function OnboardingForm({
                 <>
                   <p className="mt-3 text-sm text-ink-soft">
                     No se cobró nada ni se guardaron tus datos. Si creés que es un error del padrón,{' '}
-                    <Link href="/contacto" target="_blank" className="font-semibold text-ink underline underline-offset-4">escribinos</Link>.
+                    <Link href="/quienes-somos#contacto" target="_blank" className="font-semibold text-ink underline underline-offset-4">escribinos</Link>.
                   </p>
                   <div className="mt-7 flex flex-wrap justify-end gap-3">
                     <button type="button" onClick={dropOut} className="rounded-full border border-ink/20 px-6 py-3 font-semibold transition hover:bg-pink/20">

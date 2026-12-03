@@ -3,6 +3,7 @@ import { professionals } from '@/db/schema';
 import { ALL_APPROACHES, ALL_SPECIALTIES, LOCALITY_SUGGESTIONS, parseZonas } from './catalog';
 import { getDb, hasDatabase } from './db';
 import { findLocality } from './localidades';
+import { officeLink } from './office';
 
 /** Solo estos campos son públicos. NUNCA expongas email, titleDocPath, regularizeToken, etc. */
 export type PublicProfessional = {
@@ -17,6 +18,10 @@ export type PublicProfessional = {
   licenseNumber: string;
   photoUrl: string | null;
   phone: string; // solo dígitos, formato internacional (ej: 5493482...)
+  officeAddress: string | null; // consultorio (opcional)
+  officeMapsUrl: string | null; // enlace de Google Maps que pegó el profesional
+  officeLat: number | null;
+  officeLng: number | null;
   whatsapp: string | null; // WhatsApp propio (si falta, se usa `phone`)
   instagram: string | null; // enlaces https a la red del profesional
   facebook: string | null;
@@ -40,6 +45,10 @@ const publicColumns = {
   licenseNumber: professionals.licenseNumber,
   photoUrl: professionals.photoUrl,
   phone: professionals.phone,
+  officeAddress: professionals.officeAddress,
+  officeMapsUrl: professionals.officeMapsUrl,
+  officeLat: professionals.officeLat,
+  officeLng: professionals.officeLng,
   whatsapp: professionals.whatsapp,
   instagram: professionals.instagram,
   facebook: professionals.facebook,
@@ -60,17 +69,19 @@ export const publicWhere = () =>
 
 // Datos FICTICIOS para ver el diseño sin base de datos. Se usan solo si no hay DATABASE_URL.
 type DemoExtra = Pick<PublicProfessional, 'specialties' | 'corrientes' | 'ageGroups' | 'modalidad' | 'obrasSociales'> &
-  Partial<Pick<PublicProfessional, 'instagram' | 'facebook' | 'linkedin'>>;
+  Partial<Pick<PublicProfessional, 'instagram' | 'facebook' | 'linkedin' | 'officeAddress' | 'officeLat' | 'officeLng'>>;
 const mk = (
   n: number, firstName: string, lastName: string, profession: string, city: string, extra: DemoExtra,
 ): PublicProfessional => ({
   id: `demo-${n}`, slug: `demo-${n}`, firstName, lastName, profession, city, province: 'Santa Fe',
   licenseType: 'MP', licenseNumber: String(1000 + n * 137), photoUrl: null, phone: `54934820000${n}0`,
-  whatsapp: null, instagram: null, facebook: null, linkedin: null, ...extra,
+  whatsapp: null, instagram: null, facebook: null, linkedin: null,
+  officeAddress: null, officeMapsUrl: null, officeLat: null, officeLng: null, ...extra,
 });
 const DEMO: PublicProfessional[] = [
   mk(1, 'Lucía', 'Fernández', 'psicologia', 'Reconquista', {
     instagram: 'https://www.instagram.com/lucia.psicologia', linkedin: 'https://www.linkedin.com/in/lucia-fernandez',
+    officeAddress: 'San Martín 1234', officeLat: -29.1469, officeLng: -59.6498,
     specialties: ['Psicología clínica', 'Ansiedad y estrés'], corrientes: ['Cognitivo-conductual (TCC)'],
     ageGroups: ['adolescentes', 'adultos'], modalidad: 'AMBAS', obrasSociales: ['IAPOS (Santa Fe)', 'OSDE', 'Particular (sin obra social)'],
   }),
@@ -129,6 +140,8 @@ export type SearchParams = {
   obra?: string;
   modalidad?: string; // 'PRESENCIAL' | 'ONLINE' (los que atienden "ambas" aparecen en los dos)
   zona?: string; // una o varias localidades separadas por coma: "Romang, Villa Ocampo"
+  nombre?: string; // nombre o apellido
+  consultorio?: string; // '1' = solo quienes cargaron la ubicación de su consultorio
   page?: number;
   pageSize?: number;
 };
@@ -136,9 +149,10 @@ export type SearchParams = {
 const has = (col: unknown, value: string) => sql`${col} @> ${JSON.stringify([value])}::jsonb`;
 
 export async function searchProfessionals({
-  profesion, especialidad, edad, corriente, obra, modalidad, zona, page = 1, pageSize = 12,
+  profesion, especialidad, edad, corriente, obra, modalidad, zona, nombre, consultorio, page = 1, pageSize = 12,
 }: SearchParams) {
   const zonas = parseZonas(zona).map(normalizeText);
+  const nom = nombre ? normalizeText(nombre).trim() : '';
 
   if (!hasDatabase()) {
     const all = DEMO.filter(
@@ -149,6 +163,8 @@ export async function searchProfessionals({
         (!corriente || p.corrientes.includes(corriente)) &&
         (!obra || p.obrasSociales.includes(obra)) &&
         (!modalidad || p.modalidad === 'AMBAS' || p.modalidad === modalidad) &&
+        (!nom || normalizeText(`${p.firstName} ${p.lastName}`).includes(nom)) &&
+        (consultorio !== '1' || !!p.officeAddress || p.officeLat != null) &&
         (!zonas.length || zonas.some((z) => normalizeText(`${p.city} ${p.province}`).includes(z))),
     );
     return { items: all.slice((page - 1) * pageSize, page * pageSize), total: all.length, demo: true };
@@ -163,6 +179,8 @@ export async function searchProfessionals({
     corriente ? has(professionals.corrientes, corriente) : undefined,
     obra ? has(professionals.obrasSociales, obra) : undefined,
     modalidad ? inArray(professionals.modalidad, [modalidad, 'AMBAS']) : undefined,
+    nom ? sql`${sqlNorm(sql`${professionals.firstName} || ' ' || ${professionals.lastName}`)} like ${`%${nom.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}` : undefined,
+    consultorio === '1' ? or(sql`${professionals.officeAddress} is not null`, sql`${professionals.officeLat} is not null`) : undefined,
     likes.length
       ? or(
           ...likes.flatMap((like) => [
@@ -216,8 +234,11 @@ export type MapProfessional = {
   name: string;
   profession: string;
   city: string;
+  address: string | null; // dirección del consultorio, si la cargó
+  exact: boolean; // true = ubicación del consultorio; false = centro de la localidad
   lat: number;
   lng: number;
+  link: string; // "Ver en Google Maps"
   whatsapp: string; // solo dígitos, listo para wa.me
   specialties: string[];
 };
@@ -237,9 +258,14 @@ export async function getMapProfessionals(limit = 300): Promise<MapProfessional[
   const out: MapProfessional[] = [];
   for (const p of rows) {
     const loc = findLocality(p.city);
-    if (!loc) continue;
+    const exact = p.officeLat != null && p.officeLng != null;
+    if (!loc && !exact) continue;
+    const lat = exact ? p.officeLat! : loc!.lat;
+    const lng = exact ? p.officeLng! : loc!.lng;
     out.push({
-      id: p.id, name: `${p.firstName} ${p.lastName}`, profession: p.profession, city: loc.name, lat: loc.lat, lng: loc.lng,
+      id: p.id, name: `${p.firstName} ${p.lastName}`, profession: p.profession, city: loc?.name ?? p.city,
+      address: p.officeAddress, exact, lat, lng,
+      link: officeLink({ address: p.officeAddress, mapsUrl: p.officeMapsUrl, lat: exact ? lat : null, lng: exact ? lng : null, city: p.city }) ?? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
       whatsapp: (p.whatsapp ?? p.phone).replace(/\D/g, ''), specialties: p.specialties.slice(0, 3),
     });
   }

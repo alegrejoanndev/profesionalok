@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AGE_GROUP_VALUES, MODALITY_VALUES, cleanCustomOption } from './catalog';
 import { DEFAULT_PROFESSION, getProfession } from './professions';
 import { PROVINCIA } from './localidades';
+import { normalizeMapsUrl } from './office';
 import { SOCIALS, normalizeSocial } from './socials';
 
 export const PROVINCES = [
@@ -56,6 +57,8 @@ export const onboardingSchema = z
       .refine((v) => v === '' || normalizeArPhone(v) !== null, 'Ingresá código de área y número, sin 0 ni 15 (ej: 3482 440552)')
       .optional()
       .default(''),
+    officeAddress: z.string().trim().max(160, 'Máximo 160 caracteres').optional().default(''),
+    officeMapsUrl: z.string().trim().max(400).optional().default(''),
     instagram: z.string().trim().max(200).optional().default(''),
     facebook: z.string().trim().max(200).optional().default(''),
     linkedin: z.string().trim().max(200).optional().default(''),
@@ -98,6 +101,12 @@ export const onboardingSchema = z
       } else {
         v[k] = [...new Set(clean as string[])];
       }
+    }
+    // Consultorio (opcional): el enlace tiene que ser de Google Maps
+    {
+      const m = normalizeMapsUrl(v.officeMapsUrl);
+      if (m === null) ctx.addIssue({ code: 'custom', path: ['officeMapsUrl'], message: 'Pegá un enlace de Google Maps (el que sale de “Compartir”)' });
+      else v.officeMapsUrl = m;
     }
     // Redes: se acepta el usuario o el enlace y se guarda siempre el enlace https de esa red
     for (const { kind, label } of SOCIALS) {

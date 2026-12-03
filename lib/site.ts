@@ -5,7 +5,7 @@ export const SITE = {
   tagline: 'Todo en un mismo lugar.',
   url: process.env.NEXT_PUBLIC_APP_URL ?? 'https://profesionalesok.com.ar',
   /** Casilla pública de contacto (la que se muestra en el sitio). Cambiala por la real si es otra. */
-  contactEmail: 'Profesionaleshoy.rqta@gmail.com',
+  contactEmail: 'profesionalesok.rqta@gmail.com',
   /** Teléfono / WhatsApp de contacto del sitio. */
   phone: '3482204388',
   phoneDisplay: '3482 204388',
@@ -35,7 +35,6 @@ export const NAV_LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/profesionales', label: 'Psicólogos' },
   { href: '/quienes-somos', label: 'Quiénes somos' },
-  { href: '/contacto', label: 'Contacto' },
   { href: '/terminos', label: 'Términos legales' },
 ] as const;
 

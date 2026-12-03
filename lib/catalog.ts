@@ -33,6 +33,10 @@ export const SPECIALTIES: Record<string, string[]> = {
     'Depresión', 'Duelo y pérdidas', 'Trauma y estrés postraumático', 'Adicciones', 'Trastornos de la alimentación',
     'Neuropsicología', 'Psicología forense', 'Psicología laboral', 'Psicología educacional', 'Sexología',
     'Psicooncología', 'Orientación vocacional', 'Psicología deportiva',
+    'Ataques de pánico y fobias', 'TOC (obsesiones y compulsiones)', 'Autoestima y vínculos', 'Estrés laboral (burnout)',
+    'Problemas del sueño', 'Autismo (TEA)', 'TDAH', 'Dificultades de aprendizaje', 'Crianza y orientación a familias',
+    'Psicología perinatal', 'Adultos mayores', 'Violencias y maltrato', 'Diversidad sexual y de género', 'Discapacidad',
+    'Evaluación psicodiagnóstica',
   ],
 };
 export const specialtiesFor = (profession: string) => SPECIALTIES[profession] ?? [];
@@ -44,6 +48,8 @@ export const APPROACHES: Record<string, string[]> = {
     'Cognitivo-conductual (TCC)', 'Psicoanalítica', 'Psicoanálisis lacaniano', 'Sistémica', 'Gestalt', 'Humanista',
     'Integrativa', 'Terapia de aceptación y compromiso (ACT)', 'EMDR', 'Psicodrama', 'Junguiana',
     'Terapia breve estratégica', 'Basada en mindfulness', 'Centrada en la persona',
+    'Psicodinámica', 'Terapia dialéctico-conductual (DBT)', 'Terapia centrada en soluciones', 'Terapia narrativa',
+    'Terapia de esquemas', 'Psicoanálisis freudiano', 'Constelaciones familiares', 'Psicología positiva',
   ],
 };
 export const approachesFor = (profession: string) => APPROACHES[profession] ?? [];

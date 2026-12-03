@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { professionals } from '@/db/schema';
 import { createCheckoutForProfessional } from '@/lib/billing';
 import { getDb, hasDatabase } from '@/lib/db';
+import { resolveOfficeCoords } from '@/lib/office';
 import { matriculaMode, validateMatricula } from '@/lib/matricula';
 import { gateResponse, isBlocking } from '@/lib/matricula-gate';
 import { makeSlug } from '@/lib/professionals';
@@ -134,6 +135,9 @@ export async function POST(req: NextRequest) {
     return fail('No pudimos procesar tu foto. Probá con otra o con un archivo más liviano.', 422);
   }
 
+  // Ubicación del consultorio (opcional): coordenadas del enlace de Google Maps o de la dirección
+  const office = v.officeMapsUrl || v.officeAddress ? await resolveOfficeCoords({ address: v.officeAddress, mapsUrl: v.officeMapsUrl, city: v.city }) : null;
+
   const values = {
     firstName: v.firstName,
     lastName: v.lastName,
@@ -152,6 +156,10 @@ export async function POST(req: NextRequest) {
     modalidad: v.modalidad,
     obrasSociales: [...new Set(v.obrasSociales)],
     photoUrl: photoUrl ?? byEmail?.photoUrl ?? null, // sin foto nueva se conserva la anterior (si había)
+    officeAddress: v.officeAddress || null,
+    officeMapsUrl: v.officeMapsUrl || null,
+    officeLat: office?.lat ?? null,
+    officeLng: office?.lng ?? null,
     whatsapp: v.whatsapp ? normalizeArPhone(v.whatsapp) : null,
     instagram: v.instagram || null,
     facebook: v.facebook || null,
