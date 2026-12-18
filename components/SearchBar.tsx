@@ -17,8 +17,8 @@ export type SearchFilters = {
   consultorio?: string;
 };
 
-const select = 'w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-ink focus:ring-4 focus:ring-aqua/40';
-const chip = 'inline-block rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium transition duration-200 hover:border-ink/40 peer-checked:border-ink peer-checked:bg-lime peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2';
+const select = 'w-full rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-ink focus:ring-4 focus:ring-aqua/40';
+const chip = 'inline-block rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-medium transition duration-200 hover:border-ink/40 peer-checked:border-ink peer-checked:bg-lime peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2';
 
 function Chips({ name, value, options, onChange }: {
   name: string;
@@ -145,56 +145,61 @@ export function SearchBar({
         </p>
       </div>
 
-      {/* Filtros principales, siempre a la vista */}
-      <div className="grid gap-x-8 gap-y-6 rounded-[28px] bg-mint/50 p-5 sm:p-7 lg:grid-cols-2">
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">¿Para quién buscás atención?</legend>
-          <Chips name="edad" value={f.edad} onChange={(v) => set({ edad: v })} options={[{ value: '', label: 'Todas las edades' }, ...AGE_GROUPS.map((a) => ({ value: a.value, label: a.label, hint: a.hint }))]} />
-        </fieldset>
+      {/* Filtros principales: una sola fila, discreta */}
+      <div className="px-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <fieldset className="flex flex-wrap items-center gap-2">
+            <legend className="sr-only">¿Para quién buscás atención?</legend>
+            <span aria-hidden="true" className="text-xs font-semibold text-ink-soft">¿Para quién buscás atención?</span>
+            <Chips name="edad" value={f.edad} onChange={(v) => set({ edad: v })} options={[{ value: '', label: 'Todas' }, ...AGE_GROUPS.map((a) => ({ value: a.value, label: a.label, hint: a.hint }))]} />
+          </fieldset>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Modalidad de atención</legend>
-          <Chips
-            name="modalidad"
-            value={f.modalidad}
-            onChange={(v) => set({ modalidad: v })}
-            options={[{ value: '', label: 'Presencial u online' }, ...MODALITIES.filter((m) => m.value !== 'AMBAS').map((m) => ({ value: m.value, label: m.label }))]}
-          />
-        </fieldset>
+          <fieldset className="flex flex-wrap items-center gap-2">
+            <legend className="sr-only">Modalidad de atención</legend>
+            <span aria-hidden="true" className="text-xs font-semibold text-ink-soft">Modalidad</span>
+            <Chips
+              name="modalidad"
+              value={f.modalidad}
+              onChange={(v) => set({ modalidad: v })}
+              options={[{ value: '', label: 'Todas' }, ...MODALITIES.filter((m) => m.value !== 'AMBAS').map((m) => ({ value: m.value, label: m.label }))]}
+            />
+          </fieldset>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-2">
           <button
             type="button"
             onClick={() => setMoreOpen((o) => !o)}
             aria-expanded={moreOpen}
             aria-controls={`${uid}-mas`}
             data-mas-filtros
-            className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-5 py-2.5 text-sm font-semibold transition hover:border-ink"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold underline decoration-pink decoration-2 underline-offset-4"
           >
-            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />
+            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2} />
             Más filtros{advancedCount > 0 ? ` (${advancedCount})` : ''}
-            <ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
           </button>
           {anyFilter && (
             <button
               type="button"
               onClick={() => setF({ profesion: '', especialidad: '', edad: '', corriente: '', obra: '', modalidad: '', zona: '', nombre: '', consultorio: '' })}
-              className="text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8"
+              className="text-xs font-semibold text-ink-soft underline underline-offset-4 hover:text-ink"
             >
               Limpiar filtros
             </button>
           )}
         </div>
 
-        {/* Filtros avanzados: especialidades, orientación, obra social y consultorio */}
-        <div id={`${uid}-mas`} className={`gap-x-8 gap-y-6 lg:col-span-2 lg:grid-cols-2 ${moreOpen ? 'grid' : 'hidden'}`}>
-          <fieldset className="lg:col-span-2">
-            <legend className="mb-2 text-sm font-semibold">Especialidad</legend>
-            <Chips name="especialidad" value={f.especialidad} onChange={(v) => set({ especialidad: v })} options={[{ value: '', label: 'Todas' }, ...specialtyOptions.map((s) => ({ value: s, label: s }))]} />
-          </fieldset>
+        {/* Filtros avanzados: especialidad, orientación, obra social y consultorio */}
+        <div id={`${uid}-mas`} className={`mt-4 gap-x-4 gap-y-3 rounded-2xl border border-ink/10 bg-white/70 p-4 sm:grid-cols-3 ${moreOpen ? 'grid' : 'hidden'}`}>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-ink-soft">Especialidad</span>
+            <select name="especialidad" value={f.especialidad} onChange={(e) => set({ especialidad: e.target.value })} className={select}>
+              <option value="">Todas</option>
+              {specialtyOptions.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Orientación psicológica</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-soft">Orientación psicológica</span>
             <select name="corriente" value={f.corriente} onChange={(e) => set({ corriente: e.target.value })} className={select}>
               <option value="">Todas</option>
               {approachOptions.map((s) => <option key={s}>{s}</option>)}
@@ -202,24 +207,24 @@ export function SearchBar({
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Obra social o prepaga</span>
+            <span className="mb-1 block text-xs font-semibold text-ink-soft">Obra social o prepaga</span>
             <select name="obra" value={f.obra} onChange={(e) => set({ obra: e.target.value })} className={select}>
               <option value="">Todas</option>
               {OBRAS_SOCIALES.map((o) => <option key={o}>{o}</option>)}
             </select>
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-3 lg:col-span-2">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 sm:col-span-3">
             <input
               type="checkbox"
               name="consultorio"
               value="1"
               checked={f.consultorio === '1'}
               onChange={(e) => set({ consultorio: e.target.checked ? '1' : '' })}
-              className="h-5 w-5 rounded border-ink/30 accent-[#04E1CD]"
+              className="h-4 w-4 rounded border-ink/30 accent-[#04E1CD]"
             />
-            <span className="inline-flex items-center gap-2 text-sm font-medium">
-              <Building2 className="h-4 w-4" strokeWidth={1.75} /> Solo quienes cargaron la ubicación de su consultorio
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+              <Building2 className="h-3.5 w-3.5" strokeWidth={1.75} /> Solo quienes cargaron la ubicación de su consultorio
             </span>
           </label>
         </div>

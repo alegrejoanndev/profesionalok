@@ -107,7 +107,7 @@ def main():
             for t in ['Comenzá tu búsqueda por localidad.', 'Nombre o apellido', 'Profesionales cerca tuyo', '¡Aprovechá el primer mes de la membresía gratis!', '¡Empezá la suscripción hoy!', 'Tu trabajo merece ser encontrado.', 'Empezá tu mes gratis', 'Tu espacio profesional, en un solo lugar.', 'Verificamos la matrícula de cada profesional antes de publicar su perfil.']:
                 assert t in home_t, 'falta en el inicio: ' + t
             assert 'Solo perfiles activos' not in home_t and 'Armás tu perfil en tres pasos' not in home_t, 'quedaron textos viejos en el inicio'
-            assert pg.locator('main input[name=especialidad]').count() >= 30, 'los filtros deben ofrecer muchas más especialidades'
+            assert pg.locator('main select[name=especialidad] option').count() >= 30, 'los filtros deben ofrecer muchas más especialidades'
             assert 'Más filtros' in home_t and '¿Para quién buscás atención?' in home_t, 'faltan los filtros nuevos'
             assert 'Orientación psicológica' in pg.locator('main form').text_content(), 'falta Orientación psicológica en los filtros'
 
