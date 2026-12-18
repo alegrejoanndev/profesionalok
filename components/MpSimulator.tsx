@@ -46,7 +46,7 @@ export function MpSimulator({ pre }: { pre: string }) {
 
       <div className="flex flex-wrap gap-3 text-sm font-semibold">
         <Link href="/asociar/gracias" className="rounded-full border border-ink/25 px-5 py-2.5 transition hover:bg-mint">Ir a la página de gracias</Link>
-        <Link href="/profesionales" className="rounded-full border border-ink/25 px-5 py-2.5 transition hover:bg-mint">Ver el directorio</Link>
+        <Link href="/profesionales" className="rounded-full border border-ink/25 px-5 py-2.5 transition hover:bg-mint">Ver los profesionales</Link>
         {/* <a> y no <Link>: el panel pide contraseña y Next intentaría precargarlo */}
         <a href="/admin" className="rounded-full border border-ink/25 px-5 py-2.5 transition hover:bg-mint">Abrir el panel interno</a>
       </div>

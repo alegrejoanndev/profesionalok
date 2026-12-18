@@ -74,11 +74,19 @@ async function squareResize(file: File): Promise<File> {
   return new File([blob], 'perfil.jpg', { type: 'image/jpeg' });
 }
 
-function Field({ name, label, hint, error, children }: { name: string; label: React.ReactNode; hint?: string; error?: string; children: React.ReactNode }) {
+/** Asterisco de campo obligatorio (el lector de pantalla lo anuncia como "obligatorio"). */
+const Req = () => (
+  <>
+    <span aria-hidden="true" className="ml-0.5 font-semibold text-pink">*</span>
+    <span className="sr-only"> (obligatorio)</span>
+  </>
+);
+
+function Field({ name, label, hint, error, required, children }: { name: string; label: React.ReactNode; hint?: string; error?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div>
       <label className="block">
-        <span className="mb-1.5 block text-sm font-medium">{label}</span>
+        <span className="mb-1.5 block text-sm font-medium">{label}{required && <Req />}</span>
         {children}
       </label>
       {hint && !error && <p className="mt-1.5 text-sm text-ink-soft">{hint}</p>}
@@ -92,8 +100,9 @@ function Field({ name, label, hint, error, children }: { name: string; label: Re
  * Con `otherLabel` se puede agregar una opción propia escrita a mano (queda como un chip más, que se puede destildar).
  */
 function ChipGroup({
-  legend, hint, error, options, selected, onToggle, single = false, name, otherLabel, otherPlaceholder,
+  legend, hint, error, options, selected, onToggle, single = false, name, otherLabel, otherPlaceholder, required,
 }: {
+  required?: boolean;
   legend: string;
   hint?: string;
   error?: string;
@@ -124,7 +133,7 @@ function ChipGroup({
 
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-medium">{legend}</legend>
+      <legend className="mb-1.5 text-sm font-medium">{legend}{required && <Req />}</legend>
       <div className="flex flex-wrap gap-2">
         {[...options, ...custom.map((c) => ({ value: c, label: c, hint: 'Agregada por vos' }))].map((o) => (
           <label key={o.value}>
@@ -478,19 +487,22 @@ export function OnboardingForm({
         {/* ───── Paso 1 ───── */}
         {step === 0 && (
           <div className="mt-6 space-y-5">
+            <p className="text-sm text-ink-soft">
+              Los campos marcados con <span aria-hidden="true" className="font-semibold text-pink">*</span> son obligatorios; el resto son opcionales.
+            </p>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field error={errors.firstName} name="firstName" label="Nombre">
+              <Field error={errors.firstName} name="firstName" required label="Nombre">
                 <input className={input} autoComplete="given-name" value={v.firstName} onChange={(e) => set('firstName', e.target.value)} {...aria('firstName')} />
               </Field>
-              <Field error={errors.lastName} name="lastName" label="Apellido">
+              <Field error={errors.lastName} name="lastName" required label="Apellido">
                 <input className={input} autoComplete="family-name" value={v.lastName} onChange={(e) => set('lastName', e.target.value)} {...aria('lastName')} />
               </Field>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field error={errors.email} name="email" label="Email" hint="Acá te avisamos si hay un problema con el cobro.">
+              <Field error={errors.email} name="email" required label="Email" hint="Acá te avisamos si hay un problema con el cobro.">
                 <input className={input} type="email" autoComplete="email" value={v.email} onChange={(e) => set('email', e.target.value)} {...aria('email')} />
               </Field>
-              <Field error={errors.phone} name="phone" label="Celular de contacto (WhatsApp)" hint="Con código de área, sin 0 ni 15. Ej: 3482 440552">
+              <Field error={errors.phone} name="phone" required label="Celular de contacto (WhatsApp)" hint="Con código de área, sin 0 ni 15. Ej: 3482 440552">
                 <input className={input} type="tel" inputMode="tel" autoComplete="tel-national" value={v.phone} onChange={(e) => set('phone', e.target.value)} {...aria('phone')} />
               </Field>
             </div>
@@ -501,7 +513,7 @@ export function OnboardingForm({
                 <p className="text-sm font-medium">Datos de tu matrícula de psicología</p>
                 <div className="grid gap-5 sm:grid-cols-2">
                   {profession.licenses.map((lic) => (
-                    <Field key={lic.type} error={errors[`licenses.${lic.type}`]} name={`licenses.${lic.type}`} label={`${lic.label}${lic.required ? '' : ' (opcional)'}`} hint={lic.hint}>
+                    <Field key={lic.type} error={errors[`licenses.${lic.type}`]} name={`licenses.${lic.type}`} required={lic.required} label={`${lic.label}${lic.required ? '' : ' (opcional)'}`} hint={lic.hint}>
                       <input
                         className={input}
                         value={v.licenses[lic.type] ?? ''}
@@ -510,7 +522,7 @@ export function OnboardingForm({
                       />
                     </Field>
                   ))}
-                  <Field error={errors.licenseProvince} name="licenseProvince" label="Provincia que emitió la matrícula">
+                  <Field error={errors.licenseProvince} name="licenseProvince" required label="Provincia que emitió la matrícula">
                     <select className={input} value={v.licenseProvince} onChange={(e) => set('licenseProvince', e.target.value)} {...aria('licenseProvince')}>
                       {PROVINCES.map((p) => <option key={p}>{p}</option>)}
                     </select>
@@ -545,7 +557,7 @@ export function OnboardingForm({
                 {(
                   <ChipGroup
                     name="specialties"
-                    legend="Especialidades (podés elegir más de una)"
+                    legend="Especialidades (opcional, podés elegir más de una)"
                     hint="¿No está la tuya? Agregala vos con el botón."
                     otherLabel="Agregar otra especialidad"
                     otherPlaceholder="Ej: Psicogerontología"
@@ -559,7 +571,7 @@ export function OnboardingForm({
                 {(
                   <ChipGroup
                     name="corrientes"
-                    legend="Corriente u orientación (podés elegir más de una)"
+                    legend="Orientación psicológica (opcional, podés elegir más de una)"
                     hint="¿No está la tuya? Agregala vos con el botón."
                     otherLabel="Agregar otras"
                     otherPlaceholder="Ej: Terapia de juego"
@@ -572,6 +584,7 @@ export function OnboardingForm({
 
                 <ChipGroup
                   name="ageGroups"
+                  required
                   legend="Rango etario que atendés (elegí uno o más)"
                   error={errors.ageGroups}
                   options={AGE_GROUPS.map((a) => ({ value: a.value, label: a.label, hint: a.hint }))}
@@ -581,6 +594,7 @@ export function OnboardingForm({
 
                 <ChipGroup
                   name={`${uid}-modalidad`}
+                  required
                   legend="Modalidad de atención"
                   error={errors.modalidad}
                   single
@@ -594,7 +608,7 @@ export function OnboardingForm({
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field error={errors.city} name="city" label="Localidad donde atendés (Santa Fe)">
+              <Field error={errors.city} name="city" required label="Localidad donde atendés (Santa Fe)">
                 <input className={input} autoComplete="address-level2" list={mounted ? `${uid}-ciudades` : undefined} value={v.city} onChange={(e) => set('city', e.target.value)} {...aria('city')} />
                 {mounted && (
                   <datalist id={`${uid}-ciudades`}>
@@ -602,7 +616,7 @@ export function OnboardingForm({
                   </datalist>
                 )}
               </Field>
-              <Field error={errors.province} name="province" label="Provincia" hint="Por ahora publicamos profesionales de la provincia de Santa Fe.">
+              <Field error={errors.province} name="province" required label="Provincia" hint="Por ahora publicamos profesionales de la provincia de Santa Fe.">
                 <input className={`${input} bg-ink/5`} value={PROVINCIA} readOnly aria-readonly="true" />
               </Field>
             </div>

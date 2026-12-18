@@ -158,7 +158,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <dt className="sr-only">Verificación</dt><dd>Verificación: {p.verificationStatus}</dd>
                   </div>
                   <div className={`rounded-full px-3 py-1.5 ${p.status === 'ACTIVE' ? 'bg-aqua' : 'bg-ash'}`}>
-                    <dt className="sr-only">Perfil</dt><dd>Perfil: {p.status}{p.inactiveReason ? ` (${p.inactiveReason})` : ''}</dd>
+                    <dt className="sr-only">Perfil</dt><dd>Perfil: {p.status}{p.inactiveReason ? ` (${p.inactiveReason})` : ''}{p.visibleUntil ? ` · visible hasta ${p.visibleUntil.toLocaleDateString('es-AR')}` : ''}</dd>
                   </div>
                   <div className={`rounded-full px-3 py-1.5 ${(MATRICULA_LABEL[p.matriculaStatus] ?? MATRICULA_LABEL.NOT_CHECKED).tone}`}>
                     <dt className="sr-only">Matrícula</dt><dd>{(MATRICULA_LABEL[p.matriculaStatus] ?? MATRICULA_LABEL.NOT_CHECKED).text}</dd>

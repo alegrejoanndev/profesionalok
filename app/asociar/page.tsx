@@ -6,7 +6,7 @@ import { isMockMode, trialMonths } from '@/lib/mercadopago';
 
 const trialText = () => { const t = trialMonths(); return t === 1 ? '1 mes' : `${t} meses`; };
 
-export const metadata: Metadata = { title: 'Suma tu perfil' };
+export const metadata: Metadata = { title: 'Sumá tu perfil' };
 export const dynamic = 'force-dynamic';
 
 export default function AsociarPage() {
@@ -16,8 +16,8 @@ export default function AsociarPage() {
   return (
     <>
       <PageHeader
-        title="Suma tu perfil de psicólogo/a"
-        intro={trialMonths() > 0 ? `Completá tus datos, sumá tu foto y tus redes y empezá ${trialMonths() === 1 ? 'tu mes' : `tus ${trialText()}`} gratis. Son tres pasos y tarda menos de cinco minutos.` : 'Completá tus datos, sumá tu foto y tus redes y activá tu suscripción. Son tres pasos y tarda menos de cinco minutos.'}
+        title="Sumá tu perfil de psicólogo/a"
+        intro={trialMonths() > 0 ? `Completá tus datos, sumá tu foto y tus redes y empezá ${trialMonths() === 1 ? 'tu mes' : `tus ${trialText()}`} gratis. Son tres pasos y lleva unos minutos.` : 'Completá tus datos, sumá tu foto y tus redes y activá tu suscripción. Son tres pasos y lleva unos minutos.'}
         tone="text-aqua"
       />
       <div className="px-5 py-12 sm:px-8">

@@ -28,7 +28,8 @@ import {
  *  - Cobro rechazado           → baja lógica inmediata (perfil oculto) + mail con link para regularizar.
  *  - Mercado Pago reintenta    → hasta 4 veces en ~10 días. Si un reintento sale bien, se reactiva solo.
  *  - Último reintento fallido  → se cancela la suscripción en Mercado Pago y se avisa por mail.
- *  - Cancelar durante la prueba→ baja del perfil (CANCELLED_BY_USER) y no se cobra nada.
+ *  - Cancelar (en la prueba o   → no se cobra más, pero el perfil SIGUE VISIBLE hasta que termine el período
+ *    con la suscripción activa)    ya abonado o bonificado (professionals.visibleUntil); después sale del directorio.
  */
 
 const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -47,7 +48,7 @@ const activationWhere = (professionalId: string) =>
     // (Se usa OR porque en SQL "NOT IN (...)" descarta los NULL.)
     or(isNull(professionals.inactiveReason), notInArray(professionals.inactiveReason, ['ADMIN', 'LICENSE_INVALID'])),
   );
-const ACTIVATE = { status: 'ACTIVE' as const, inactiveReason: null, regularizeToken: null, regularizeTokenExpiresAt: null };
+const ACTIVATE = { status: 'ACTIVE' as const, inactiveReason: null, visibleUntil: null, regularizeToken: null, regularizeTokenExpiresAt: null };
 
 const lookupSubscription = async (preapprovalId: string) => {
   const [row] = await getDb()
@@ -313,7 +314,11 @@ export async function handlePreapprovalStatus(pre: Preapproval) {
     case 'cancelled': {
       if (sub.status === 'CANCELLED' || (pre.status === 'paused' && sub.status === 'PAUSED')) return 'noop';
 
-      // Cancelada o pausada desde Mercado Pago (la cancelación por falta de pago ya quedó CANCELLED arriba)
+      // Cancelada o pausada desde Mercado Pago (la cancelación por falta de pago ya quedó CANCELLED arriba).
+      // Si la cancela el profesional, el perfil sigue visible hasta el fin del período abonado (o de la prueba).
+      const now = new Date();
+      const candidates = [sub.nextPaymentDate, pre.next_payment_date ? new Date(pre.next_payment_date) : null, sub.trialEndsAt, sub.lastPaymentAt ? addMonths(sub.lastPaymentAt, 1) : null];
+      const periodEnd = pre.status === 'cancelled' ? candidates.filter((d): d is Date => !!d && d.getTime() > now.getTime()).sort((a, b) => a.getTime() - b.getTime())[0] ?? null : null;
       await db.transaction(async (tx) => {
         await tx
           .update(subscriptions)
@@ -325,7 +330,7 @@ export async function handlePreapprovalStatus(pre: Preapproval) {
           .where(eq(subscriptions.id, sub.id));
         await tx
           .update(professionals)
-          .set({ status: 'INACTIVE', inactiveReason: 'CANCELLED_BY_USER' })
+          .set(periodEnd ? { visibleUntil: periodEnd } : { status: 'INACTIVE', inactiveReason: 'CANCELLED_BY_USER' })
           .where(and(eq(professionals.id, sub.professionalId), eq(professionals.status, 'ACTIVE')));
       });
       refreshPublicPages();

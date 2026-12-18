@@ -16,7 +16,7 @@ const TAB = 'cursor-pointer select-none rounded-full border border-ink/15 bg-whi
 export default function QuienesSomosPage() {
   return (
     <>
-      <PageHeader title="Quiénes somos" intro="Y todo lo que necesitás saber para escribirnos." tone="text-mint" />
+      <PageHeader title="Quiénes somos" intro="Conocé nuestra propuesta y encontrá respuestas a tus dudas." tone="text-mint" />
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
         <div className="flex flex-wrap gap-2">
@@ -43,11 +43,11 @@ export default function QuienesSomosPage() {
                 brindando servicios desde diferentes enfoques para que encuentres el que mejor se ajuste a tus necesidades.
               </p>
               <p className="font-serif text-2xl italic leading-snug text-ink">
-                Somos una red que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla.
+                Somos una red profesional regional que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla.
               </p>
               <p>
                 Impulsamos el crecimiento de los profesionales locales y facilitamos el acceso a sus servicios. Nuestra misión
-                es conectar personas con profesionales certificados mediante una plataforma accesible, transparente y confiable.
+                es conectar personas con profesionales matriculados mediante una plataforma accesible, transparente y confiable.
               </p>
             </div>
 
@@ -55,7 +55,7 @@ export default function QuienesSomosPage() {
               <h2 className="text-lg font-semibold">¿Querés encontrar a alguien?</h2>
               <p className="mt-2 text-ink-soft">Buscá por localidad, edad o especialidad, o mirá quiénes están más cerca tuyo.</p>
               <Link href="/profesionales" className="mt-4 inline-block text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8 transition hover:decoration-4">
-                Ver el directorio
+                Ver los profesionales
               </Link>
               <h2 className="mt-8 text-lg font-semibold">¿Sos profesional?</h2>
               <p className="mt-2 text-ink-soft">Sumá tu perfil y dejá que te encuentren.</p>

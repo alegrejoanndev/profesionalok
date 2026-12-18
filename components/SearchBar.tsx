@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { Building2, ChevronDown, MapPin, Search, User } from 'lucide-react';
+import { Building2, ChevronDown, MapPin, Search, SlidersHorizontal, User } from 'lucide-react';
 import { AGE_GROUPS, ALL_APPROACHES, ALL_SPECIALTIES, MODALITIES, OBRAS_SOCIALES } from '@/lib/catalog';
 
 export type SearchFilters = {
@@ -19,7 +19,6 @@ export type SearchFilters = {
 
 const select = 'w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-ink focus:ring-4 focus:ring-aqua/40';
 const chip = 'inline-block rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium transition duration-200 hover:border-ink/40 peer-checked:border-ink peer-checked:bg-lime peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2';
-const SPECIALTIES_VISIBLE = 14;
 
 function Chips({ name, value, options, onChange }: {
   name: string;
@@ -71,9 +70,10 @@ export function SearchBar({
 
   const specialtyOptions = [...ALL_SPECIALTIES, ...extraSpecialties.filter((x) => !ALL_SPECIALTIES.includes(x))];
   const approachOptions = [...ALL_APPROACHES, ...extraApproaches.filter((x) => !ALL_APPROACHES.includes(x))];
-  const selectedHidden = specialtyOptions.indexOf(f.especialidad) >= SPECIALTIES_VISIBLE;
-  const [allSpecialties, setAllSpecialties] = useState(selectedHidden);
-  const visibleSpecialties = allSpecialties ? specialtyOptions : specialtyOptions.slice(0, SPECIALTIES_VISIBLE);
+  // "Más filtros" arranca cerrado, salvo que ya haya algún filtro avanzado aplicado.
+  const advancedActive = Boolean(initial.especialidad || initial.corriente || initial.obra || initial.consultorio);
+  const [moreOpen, setMoreOpen] = useState(advancedActive);
+  const advancedCount = [f.especialidad, f.corriente, f.obra, f.consultorio].filter((v) => v.trim()).length;
   const anyFilter = Object.values(f).some((v) => v.trim());
 
   const set = (patch: Partial<Required<SearchFilters>>) => setF((p) => ({ ...p, ...patch }));
@@ -145,11 +145,11 @@ export function SearchBar({
         </p>
       </div>
 
-      {/* Filtros: todo a la vista, en un panel amplio */}
+      {/* Filtros principales, siempre a la vista */}
       <div className="grid gap-x-8 gap-y-6 rounded-[28px] bg-mint/50 p-5 sm:p-7 lg:grid-cols-2">
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Edad de quien consulta</legend>
-          <Chips name="edad" value={f.edad} onChange={(v) => set({ edad: v })} options={[{ value: '', label: 'Todas' }, ...AGE_GROUPS.map((a) => ({ value: a.value, label: a.label, hint: a.hint }))]} />
+          <legend className="mb-2 text-sm font-semibold">¿Para quién buscás atención?</legend>
+          <Chips name="edad" value={f.edad} onChange={(v) => set({ edad: v })} options={[{ value: '', label: 'Todas las edades' }, ...AGE_GROUPS.map((a) => ({ value: a.value, label: a.label, hint: a.hint }))]} />
         </fieldset>
 
         <fieldset>
@@ -162,40 +162,54 @@ export function SearchBar({
           />
         </fieldset>
 
-        <fieldset className="lg:col-span-2">
-          <legend className="mb-2 text-sm font-semibold">Especialidad</legend>
-          <Chips name="especialidad" value={f.especialidad} onChange={(v) => set({ especialidad: v })} options={[{ value: '', label: 'Todas' }, ...visibleSpecialties.map((s) => ({ value: s, label: s }))]} />
-          {specialtyOptions.length > SPECIALTIES_VISIBLE && (
+        <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-2">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((o) => !o)}
+            aria-expanded={moreOpen}
+            aria-controls={`${uid}-mas`}
+            data-mas-filtros
+            className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-5 py-2.5 text-sm font-semibold transition hover:border-ink"
+          >
+            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />
+            Más filtros{advancedCount > 0 ? ` (${advancedCount})` : ''}
+            <ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {anyFilter && (
             <button
               type="button"
-              onClick={() => setAllSpecialties((o) => !o)}
-              aria-expanded={allSpecialties}
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8"
+              onClick={() => setF({ profesion: '', especialidad: '', edad: '', corriente: '', obra: '', modalidad: '', zona: '', nombre: '', consultorio: '' })}
+              className="text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8"
             >
-              {allSpecialties ? 'Ver menos' : `Ver las ${specialtyOptions.length} especialidades`}
-              <ChevronDown className={`h-4 w-4 transition-transform ${allSpecialties ? 'rotate-180' : ''}`} />
+              Limpiar filtros
             </button>
           )}
-        </fieldset>
+        </div>
 
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold">Corriente u orientación</span>
-          <select name="corriente" value={f.corriente} onChange={(e) => set({ corriente: e.target.value })} className={select}>
-            <option value="">Todas</option>
-            {approachOptions.map((s) => <option key={s}>{s}</option>)}
-          </select>
-        </label>
+        {/* Filtros avanzados: especialidades, orientación, obra social y consultorio */}
+        <div id={`${uid}-mas`} className={`gap-x-8 gap-y-6 lg:col-span-2 lg:grid-cols-2 ${moreOpen ? 'grid' : 'hidden'}`}>
+          <fieldset className="lg:col-span-2">
+            <legend className="mb-2 text-sm font-semibold">Especialidad</legend>
+            <Chips name="especialidad" value={f.especialidad} onChange={(v) => set({ especialidad: v })} options={[{ value: '', label: 'Todas' }, ...specialtyOptions.map((s) => ({ value: s, label: s }))]} />
+          </fieldset>
 
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold">Obra social o prepaga</span>
-          <select name="obra" value={f.obra} onChange={(e) => set({ obra: e.target.value })} className={select}>
-            <option value="">Todas</option>
-            {OBRAS_SOCIALES.map((o) => <option key={o}>{o}</option>)}
-          </select>
-        </label>
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold">Orientación psicológica</span>
+            <select name="corriente" value={f.corriente} onChange={(e) => set({ corriente: e.target.value })} className={select}>
+              <option value="">Todas</option>
+              {approachOptions.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-2">
-          <label className="inline-flex cursor-pointer items-center gap-3">
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold">Obra social o prepaga</span>
+            <select name="obra" value={f.obra} onChange={(e) => set({ obra: e.target.value })} className={select}>
+              <option value="">Todas</option>
+              {OBRAS_SOCIALES.map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-3 lg:col-span-2">
             <input
               type="checkbox"
               name="consultorio"
@@ -208,15 +222,6 @@ export function SearchBar({
               <Building2 className="h-4 w-4" strokeWidth={1.75} /> Solo quienes cargaron la ubicación de su consultorio
             </span>
           </label>
-          {anyFilter && (
-            <button
-              type="button"
-              onClick={() => setF({ profesion: '', especialidad: '', edad: '', corriente: '', obra: '', modalidad: '', zona: '', nombre: '', consultorio: '' })}
-              className="text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8"
-            >
-              Limpiar filtros
-            </button>
-          )}
         </div>
       </div>
     </form>

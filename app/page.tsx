@@ -38,12 +38,21 @@ const VALUE_ITEMS: { icon: LucideIcon; seal: string; title: string; text: string
 ];
 
 const stepsFor = (trial: number) => [
-  { title: 'Tus datos', text: 'Matrícula, especialidades, edades que atendés y modalidad. Verificamos tu matrícula antes del pago.' },
-  { title: 'Tu foto, redes y consultorio', text: 'Foto de perfil (opcional; si no, usamos el logo), tus redes y la ubicación de tu consultorio para el mapa.' },
+  { title: 'Completá tu perfil', text: 'Cargá tus datos profesionales, matrícula, especialidades, población que atendés y modalidad de trabajo.' },
+  { title: 'Personalizá tu presentación', text: 'Agregá tu foto, tus redes sociales y la ubicación de tu consultorio si atendés presencialmente.' },
   {
-    title: 'Tu suscripción mensual',
-    text: trial > 0 ? `${trial === 1 ? 'Primer mes gratis' : `Primeros ${trial} meses gratis`}, por única vez. Recién después, débito automático con Mercado Pago.` : 'Pagás con Mercado Pago, con débito automático mensual.',
+    title: 'Activá tu membresía',
+    text: trial > 0
+      ? `Disfrutá ${trial === 1 ? 'del primer mes bonificado' : `de los primeros ${trial} meses bonificados`}. Luego, la membresía se renueva mensualmente mediante Mercado Pago.`
+      : 'La membresía se renueva mensualmente mediante Mercado Pago.',
   },
+];
+
+const WHY: { title: string; text: string; tone: string }[] = [
+  { title: 'Visibilidad', text: 'Llegá a personas que buscan profesionales en la región.', tone: 'bg-aqua' },
+  { title: 'Identidad', text: 'Presentá tu formación, orientación y especialidades.', tone: 'bg-lime' },
+  { title: 'Cercanía', text: 'Facilitá que encuentren tu consultorio.', tone: 'bg-lavender' },
+  { title: 'Contacto directo', text: 'Recibí consultas por tus propios canales.', tone: 'bg-mint' },
 ];
 
 export default async function HomePage() {
@@ -64,7 +73,7 @@ export default async function HomePage() {
               Encontrá tu profesional de la salud mental.
             </h1>
             <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-ink-soft">
-              Cada perfil tiene su matrícula verificada.
+              Verificamos la matrícula de cada profesional antes de publicar su perfil.
             </p>
           </div>
 
@@ -87,7 +96,7 @@ export default async function HomePage() {
             href="/profesionales"
             className="text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8 transition hover:decoration-4"
           >
-            Ver todo el directorio
+            Ver todos los profesionales
           </Link>
         </div>
 
@@ -113,7 +122,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-24">
           <div>
             <h2 id="valor" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              Somos una red que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla.
+              Somos una red profesional regional que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla.
             </h2>
             <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-ink-soft">
               {SITE.name} conecta a las personas con profesionales matriculados de manera simple, rápida y segura.
@@ -157,15 +166,60 @@ export default async function HomePage() {
         <NearbyMap points={mapPoints} mapsKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || undefined} />
       </section>
 
+      {/* ───────── Por qué formar parte ───────── */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="por-que">
+        <div className="max-w-[62ch]">
+          <h2 id="por-que" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+            Tu trabajo merece ser encontrado.
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+            Cada profesional tiene una trayectoria, una formación y una manera particular de acompañar. {SITE.name} nace para
+            dar visibilidad a ese trabajo y facilitar que quienes buscan atención psicológica puedan encontrar profesionales
+            según sus necesidades.
+          </p>
+          <p className="mt-3 text-lg leading-relaxed text-ink-soft">
+            Un perfil profesional para que puedan conocerte, saber cómo trabajás y contactarte directamente.
+          </p>
+        </div>
+
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {WHY.map((w) => (
+            <li key={w.title} className={`rounded-[28px] p-6 ${w.tone}`}>
+              <h3 className="text-lg font-semibold">{w.title}</h3>
+              <p className="mt-2 leading-relaxed">{w.text}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-[28px] border border-ink/10 bg-white p-6 sm:p-8">
+          <div>
+            <p className="text-xl font-semibold">¿Te sumás a la red?</p>
+            <p className="mt-1 text-ink-soft">
+              {trial > 0 ? `${trial === 1 ? 'Primer mes' : `Primeros ${trial} meses`} de membresía bonificado. ` : ''}Empezá hoy y formá parte de {SITE.name}.
+            </p>
+          </div>
+          <Link
+            href={CTA.href}
+            className="inline-flex items-center gap-2 rounded-full bg-pink px-7 py-4 text-base font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:bg-aqua active:translate-y-0"
+          >
+            {trial > 0 ? (trial === 1 ? 'Empezá tu mes gratis' : `Empezá tus ${trial} meses gratis`) : CTA.label}
+          </Link>
+        </div>
+      </section>
+
       {/* ───────── Para profesionales ───────── */}
       <section className="bg-aqua" aria-labelledby="profesionales">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-20">
           <div>
             <h2 id="profesionales" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              ¿Sos psicóloga o psicólogo? Sumá tu perfil al directorio
+              Tu espacio profesional, en un solo lugar.
             </h2>
             <p className="mt-4 max-w-[48ch] text-lg leading-relaxed">
-              {trial > 0 ? `¡Aprovechá ${trial === 1 ? 'el primer mes' : `los primeros ${trial} meses`} de la membresía gratis!` : 'Es una suscripción mensual con débito automático. Armás tu perfil en tres pasos.'}
+              Sumate a {SITE.name} y dale mayor visibilidad a tu trabajo. Creá tu perfil para que las personas que buscan
+              atención psicológica puedan conocerte y contactarte.
+            </p>
+            <p className="mt-4 max-w-[48ch] text-lg font-semibold leading-relaxed">
+              {trial > 0 ? `¡Aprovechá ${trial === 1 ? 'el primer mes' : `los primeros ${trial} meses`} de la membresía gratis!` : 'Es una suscripción mensual con débito automático.'}
             </p>
             <Link
               href={CTA.href}
@@ -173,22 +227,26 @@ export default async function HomePage() {
             >
               {trial > 0 ? '¡Empezá la suscripción hoy!' : CTA.label}
             </Link>
+            <p className="mt-4 text-sm">Libertad para cancelar cuando quieras.</p>
           </div>
 
-          <ol className="space-y-4">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="flex items-center gap-4 rounded-[24px] bg-paper/70 p-4 pr-6">
-                <span className="relative grid h-12 w-12 shrink-0 place-items-center font-display text-2xl">
-                  <Seal className="absolute inset-0 h-full w-full text-aqua" fill={COLORS.mint} />
-                  <span className="relative">{i + 1}</span>
-                </span>
-                <div>
-                  <p className="font-semibold">{s.title}</p>
-                  <p className="text-sm text-ink-soft">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div>
+            <h3 className="mb-4 text-lg font-semibold">¿Cómo funciona?</h3>
+            <ol className="space-y-4">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="flex items-center gap-4 rounded-[24px] bg-paper/70 p-4 pr-6">
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center font-display text-2xl">
+                    <Seal className="absolute inset-0 h-full w-full text-aqua" fill={COLORS.mint} />
+                    <span className="relative">{i + 1}</span>
+                  </span>
+                  <div>
+                    <p className="font-semibold">{s.title}</p>
+                    <p className="text-sm text-ink-soft">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
     </>

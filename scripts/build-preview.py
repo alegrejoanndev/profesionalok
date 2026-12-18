@@ -39,12 +39,6 @@ REWRITE = """() => {
 CAPTURE = "() => { (%s)(); return document.querySelector('main#contenido').innerHTML; }" % REWRITE
 
 
-def expand_specialties(pg):
-    """En la vista previa no hay React: se muestran todas las especialidades y se quita el botón de "Ver más"."""
-    pg.evaluate("() => { const b = [...document.querySelectorAll('button[aria-expanded]')].find((x) => /^Ver las \\d+ especialidades/.test(x.textContent.trim())); if (b) b.click(); }")
-    pg.wait_for_timeout(250)
-    pg.evaluate("() => { const b = [...document.querySelectorAll('button[aria-expanded]')].find((x) => /^Ver menos/.test(x.textContent.trim())); if (b) b.remove(); }")
-
 
 def fill_step1(pg, prov='Santa Fe', lic='1234', last='Gómez'):
     pg.goto(BASE + '/asociar'); pg.wait_for_load_state('networkidle')
@@ -97,13 +91,11 @@ def main():
               footer: document.querySelector('footer').outerHTML,
               wa: document.querySelector('a[data-whatsapp]').outerHTML,
               cls: document.body.className })""")
-            expand_specialties(pg)
             pages = {'home': pg.evaluate(CAPTURE)}
             for key, path in [('profesionales', '/profesionales'), ('terminos', '/terminos'), ('quienes', '/quienes-somos')]:
                 pg.goto(BASE + path); pg.wait_for_load_state('networkidle')
                 if key == 'profesionales':
-                    expand_specialties(pg)
-                pages[key] = pg.evaluate(CAPTURE)
+                        pages[key] = pg.evaluate(CAPTURE)
 
             # Filtros nuevos del sitio real: nombre y consultorio
             pg.goto(BASE + '/profesionales?nombre=luc%C3%ADa'); pg.wait_for_load_state('networkidle')
@@ -112,11 +104,12 @@ def main():
             assert pg.locator('main article').count() == 1 and 'Cómo llegar' in pg.locator('main article').inner_text(), 'el filtro por consultorio no funciona'
             pg.goto(BASE + '/'); pg.wait_for_load_state('networkidle')
             home_t = pg.locator('main').inner_text()
-            for t in ['Comenzá tu búsqueda por localidad.', 'Nombre o apellido', 'Especialidad', 'Obra social o prepaga', 'Profesionales cerca tuyo', '¡Aprovechá el primer mes de la membresía gratis!', '¡Empezá la suscripción hoy!']:
+            for t in ['Comenzá tu búsqueda por localidad.', 'Nombre o apellido', 'Profesionales cerca tuyo', '¡Aprovechá el primer mes de la membresía gratis!', '¡Empezá la suscripción hoy!', 'Tu trabajo merece ser encontrado.', 'Empezá tu mes gratis', 'Tu espacio profesional, en un solo lugar.', 'Verificamos la matrícula de cada profesional antes de publicar su perfil.']:
                 assert t in home_t, 'falta en el inicio: ' + t
             assert 'Solo perfiles activos' not in home_t and 'Armás tu perfil en tres pasos' not in home_t, 'quedaron textos viejos en el inicio'
-            m = re.search(r'Ver las (\d+) especialidades', home_t)
-            assert m and int(m.group(1)) >= 30, 'los filtros deben ofrecer muchas más especialidades'
+            assert pg.locator('main input[name=especialidad]').count() >= 30, 'los filtros deben ofrecer muchas más especialidades'
+            assert 'Más filtros' in home_t and '¿Para quién buscás atención?' in home_t, 'faltan los filtros nuevos'
+            assert 'Orientación psicológica' in pg.locator('main form').text_content(), 'falta Orientación psicológica en los filtros'
 
             # Tarjetas del directorio: datos para filtrar
             def mark(html):

@@ -124,6 +124,8 @@ export const professionals = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
     deletedAt: timestamp('deleted_at', { withTimezone: true }), // borrado lógico
+    /** Si el profesional cancela su suscripción, el perfil sigue visible hasta esta fecha (fin del período abonado o bonificado). */
+    visibleUntil: timestamp('visible_until', { withTimezone: true }),
   },
   (t) => [
     // Evita que la misma matrícula se registre dos veces

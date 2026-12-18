@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/PageHeader';
-import { LEGAL, SITE, TERMS_UPDATED, TERMS_VERSION } from '@/lib/site';
+import { SITE, TERMS_UPDATED, TERMS_VERSION } from '@/lib/site';
 
 export const metadata: Metadata = { title: 'Términos y condiciones y políticas de privacidad' };
 
@@ -16,7 +16,7 @@ const TERMS: Section[] = [
     title: '1. Quiénes somos',
     blocks: [
       {
-        p: `${NAME} (${SITE.domain}) es un directorio en línea que permite a profesionales de la salud publicar su perfil y a las personas encontrarlos y contactarlos. El sitio es operado por ${LEGAL.operator}, CUIT ${LEGAL.cuit}, con domicilio en ${LEGAL.address}, República Argentina.`,
+        p: `${NAME} (${SITE.domain}) es una red profesional regional en línea que permite a profesionales de la salud publicar su perfil y a las personas encontrarlos y contactarlos. El sitio funciona en la República Argentina.`,
       },
     ],
   },
@@ -57,7 +57,7 @@ const TERMS: Section[] = [
     title: '4. Suscripción y pagos.',
     blocks: [
       {
-        p: `La publicación del perfil requiere una suscripción mensual de ${LEGAL.price} pesos argentinos ${LEGAL.taxes}, que se cobra por débito automático a través de Mercado Pago. Al suscribirse, el profesional autoriza ese débito recurrente hasta que cancele la suscripción.`,
+        p: `La publicación del perfil requiere una suscripción mensual, cuyo valor se informa en Mercado Pago al momento de suscribirse y que se cobra por débito automático a través de esa plataforma. Al suscribirse, el profesional autoriza ese débito recurrente hasta que cancele la suscripción.`,
       },
       {
         p: 'La primera suscripción de cada profesional incluye 30 días corridos de prueba gratuita. Durante la prueba no se realiza ningún cobro; el primer débito se produce al finalizar. Si el profesional cancela la suscripción antes de que termine la prueba, no se le cobra. La prueba se otorga por única vez a cada profesional.',
@@ -71,7 +71,7 @@ const TERMS: Section[] = [
         p: 'Si un cobro mensual es rechazado (por ejemplo, por fondos insuficientes o tarjeta vencida), el perfil se oculta del directorio de inmediato y se avisa al email registrado. Mercado Pago reintenta el cobro automáticamente durante un período limitado; si alguno de los reintentos se aprueba, el perfil vuelve a publicarse. Si todos los reintentos fallan, la suscripción se cancela y el profesional puede volver a suscribirse desde el enlace que recibe por email.',
       },
       {
-        p: 'El profesional puede cancelar su suscripción en cualquier momento desde su cuenta de Mercado Pago. La cancelación detiene los cobros futuros y oculta el perfil.',
+        p: 'El profesional puede cancelar su suscripción en cualquier momento desde su cuenta de Mercado Pago. La cancelación detiene los cobros futuros; el perfil permanece visible en el directorio hasta que termine el período ya abonado o bonificado (mes gratis).',
       },
       { p: 'Los datos de la tarjeta o cuenta de pago los procesa Mercado Pago. Este sitio no los recibe ni los almacena.' },
       { h: 'Cancelación de la suscripción' },
@@ -79,7 +79,7 @@ const TERMS: Section[] = [
         p: `El Profesional podrá cancelar su suscripción en ${NAME} en cualquier momento a través del panel de control de su cuenta o notificándolo mediante correo electrónico a ${SITE.contactEmail}.`,
       },
       {
-        p: 'Efecto de la cancelación: La cancelación detendrá la renovación automática del siguiente ciclo de cobro. El Perfil Profesional permanecerá activo y visible en la Plataforma hasta la finalización del período previamente abonado (mensual), sin que ello genere derecho a devolución ni prorrateo del importe consumido.',
+        p: 'Efecto de la cancelación: La cancelación detendrá la renovación automática del siguiente ciclo de cobro. El Perfil Profesional permanecerá activo y visible en la Plataforma hasta la finalización del período previamente abonado o bonificado (mensual), sin que ello genere derecho a devolución ni prorrateo del importe consumido.',
       },
     ],
   },
@@ -131,36 +131,47 @@ const PRIVACY: Section[] = [
     title: '1. Recopilación y Uso de sus Datos Personales',
     blocks: [
       { h: 'a. Datos Personales de los profesionales' },
-      { p: 'Podemos solicitar información como:' },
+      { p: 'Para crear un perfil podemos solicitar:' },
       {
         list: [
           'Correo electrónico',
           'Nombre y apellido',
-          'DNI, CUIT',
-          'Dirección, Estado/Provincia, Código Postal, Ciudad',
+          'DNI (solo si hace falta para verificar la matrícula)',
+          'Localidad y provincia donde atiende',
           'Teléfono',
-          'Profesión',
-          'Especialidades',
-          'Corrientes',
-          'Rango etario que atiende',
-          'Modalidad de Atención (online, presencial, ambas)',
-          'Obras sociales',
-          'Número de matrícula',
+          'Profesión y número de matrícula',
+          'Especialidades, orientaciones y rango etario que atiende',
+          'Modalidad de atención (online, presencial, ambas) y obras sociales',
           'Fotografía (opcional)',
           'Redes sociales y WhatsApp (opcional)',
           'Dirección y ubicación del consultorio (opcional)',
         ],
       },
-      { p: 'Sólo los usa el equipo de ProfesionalesOk para verificar la habilitación y comunicarse con el profesional:' },
-      { list: ['Correo electrónico'] },
+      { h: 'Qué datos personales se muestran públicamente' },
       {
-        p: 'Si se solicita, el DNI o CUIT se usa únicamente para consultar el padrón oficial de matrículas y no se almacena ni se muestra.',
+        p: 'En el perfil público solo se muestran estos datos personales: nombre completo, lugar de trabajo (localidad y, si la cargás, la dirección del consultorio), redes sociales (incluido WhatsApp), número de matrícula y foto.',
+      },
+      {
+        p: 'Además se muestra la información profesional que completes para que las personas puedan encontrarte: profesión, especialidades, orientación, edades que atendés, modalidad de atención y obras sociales.',
+      },
+      {
+        p: 'Si no cargás un WhatsApp propio, el botón de contacto del perfil usa el teléfono que informaste en el registro.',
+      },
+      { h: 'Datos que no se muestran' },
+      {
+        p: 'Tu correo electrónico y los datos de tu suscripción los usa únicamente el equipo de ProfesionalesOk para comunicarse con vos y gestionar tu cuenta. Los datos de pago los procesa Mercado Pago: este sitio no los recibe ni los almacena.',
+      },
+      {
+        p: 'Si se solicita, el DNI se usa únicamente para consultar el padrón oficial de matrículas y no se almacena ni se muestra. La matrícula se verifica con la lista de matriculados del Colegio de Psicólogos de la Provincia de Santa Fe (o, en otras provincias, manualmente por el equipo).',
       },
       { h: 'b. Datos de las personas que visitan el sitio' },
       {
         p: 'Sólo guardamos el nombre, el email y el mensaje que envían por el formulario de contacto, para responderlos. ProfesionalesOk no pide ni guarda información sobre la salud de quienes lo visitan.',
       },
-      { p: 'La consulta con el profesional ocurre fuera del sitio, por Whatsapp o por el medio que el profesional ofrezca.' },
+      {
+        p: 'Si usás el mapa de profesionales cercanos, tu ubicación se calcula únicamente en tu navegador para ordenar los resultados: no se envía a nuestros servidores ni se guarda. El mapa lo provee Google Maps, que puede recopilar datos según su propia política.',
+      },
+      { p: 'La consulta con el profesional ocurre fuera del sitio, por WhatsApp o por el medio que el profesional ofrezca.' },
     ],
   },
   {
@@ -222,8 +233,6 @@ const PRIVACY: Section[] = [
   },
 ];
 
-const hasPlaceholders = [LEGAL.operator, LEGAL.cuit, LEGAL.address, LEGAL.taxes, LEGAL.price].some((x) => x.startsWith('['));
-
 function Render({ blocks }: { blocks: Block[] }) {
   return (
     <>
@@ -264,13 +273,6 @@ export default function TerminosPage() {
         tone="text-lime"
       />
       <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
-        {hasPlaceholders && (
-          <p role="note" className="mb-8 rounded-2xl bg-lime px-5 py-4 text-sm font-medium leading-relaxed">
-            Faltan completar los datos entre corchetes (razón social, CUIT, domicilio, monto e impuestos): se cargan con las
-            variables LEGAL_NAME, LEGAL_CUIT, LEGAL_ADDRESS, LEGAL_TAXES y MEMBERSHIP_PRICE_ARS antes de publicar el sitio.
-          </p>
-        )}
-
         <div className="flex flex-wrap gap-2">
           <input type="radio" name="tab-legal" id="tab-terminos" defaultChecked className="peer/t sr-only" aria-label="Términos y condiciones" />
           <input type="radio" name="tab-legal" id="tab-privacidad" className="peer/p sr-only" aria-label="Políticas de privacidad" />

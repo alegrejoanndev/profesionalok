@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} — Psicólogos con matrícula verificada`, template: `%s · ${SITE.name}` },
   description:
-    'Directorio de psicólogas y psicólogos. Cada perfil tiene su matrícula verificada.',
+    'Red profesional regional de la salud mental. Verificamos la matrícula de cada profesional antes de publicar su perfil.',
   openGraph: { siteName: SITE.name, locale: 'es_AR', type: 'website' },
 };
 

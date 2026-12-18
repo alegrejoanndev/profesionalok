@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { professionals } from '@/db/schema';
 import { ALL_APPROACHES, ALL_SPECIALTIES, LOCALITY_SUGGESTIONS, parseZonas } from './catalog';
 import { getDb, hasDatabase } from './db';
@@ -65,7 +65,13 @@ const publicColumns = {
  * suscripción al día + matrícula verificada (aprobado) + sin borrado lógico.
  */
 export const publicWhere = () =>
-  and(eq(professionals.status, 'ACTIVE'), eq(professionals.verificationStatus, 'APPROVED'), isNull(professionals.deletedAt));
+  and(
+    eq(professionals.status, 'ACTIVE'),
+    eq(professionals.verificationStatus, 'APPROVED'),
+    isNull(professionals.deletedAt),
+    // Cancelación: sigue visible hasta que termine el período ya abonado (o bonificado)
+    or(isNull(professionals.visibleUntil), gt(professionals.visibleUntil, sql`now()`)),
+  );
 
 // Datos FICTICIOS para ver el diseño sin base de datos. Se usan solo si no hay DATABASE_URL.
 type DemoExtra = Pick<PublicProfessional, 'specialties' | 'corrientes' | 'ageGroups' | 'modalidad' | 'obrasSociales'> &

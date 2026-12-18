@@ -252,10 +252,15 @@ async function main() {
     console.log('\nCancelación desde Mercado Pago');
     await db.update(professionals).set({ status: 'ACTIVE', inactiveReason: null }).where(eq(professionals.id, prof.id));
     mpState.preapprovals.set(newPre, { id: newPre, status: 'cancelled' });
+    const ends = new Date(Date.now() + 10 * 86400000);
+    await db.update(subscriptions).set({ nextPaymentDate: ends }).where(eq(subscriptions.id, s.id));
     r = await webhook('subscription_preapproval', newPre);
-    check('el profesional cancelado por su cuenta se da de baja', r.json.outcome === 'cancelled_by_user', JSON.stringify(r));
+    check('el profesional cancela por su cuenta: la suscripción queda CANCELLED', r.json.outcome === 'cancelled_by_user' && (await state()).s.status === 'CANCELLED', JSON.stringify(r));
     ({ p, s } = await state());
-    check('perfil INACTIVE (CANCELLED_BY_USER) y suscripción CANCELLED', p.status === 'INACTIVE' && p.inactiveReason === 'CANCELLED_BY_USER' && s.status === 'CANCELLED');
+    check('pero el perfil SIGUE ACTIVO y visible hasta el fin del período abonado', p.status === 'ACTIVE' && Math.abs((p.visibleUntil?.getTime() ?? 0) - ends.getTime()) < 2000 && (await visible()));
+    await db.update(professionals).set({ visibleUntil: new Date(Date.now() - 1000) }).where(eq(professionals.id, prof.id));
+    check('al terminar el período abonado el perfil sale del directorio', !(await visible()));
+    await db.update(professionals).set({ visibleUntil: null, status: 'INACTIVE', inactiveReason: 'CANCELLED_BY_USER' }).where(eq(professionals.id, prof.id));
 
     console.log('\nOtros');
     mpState.payments.set('ap6', { id: 'ap6', preapproval_id: 'no_existe', status: 'processed', payment: { status: 'approved' } });
@@ -307,8 +312,11 @@ async function main() {
     mpState.preapprovals.set(T.preapprovalId, { id: T.preapprovalId, status: 'cancelled' });
     r = await webhook('subscription_preapproval', T.preapprovalId);
     g = await get(T.pr.id);
-    check('cancelar durante la prueba da de baja el perfil', r.json.outcome === 'cancelled_by_user' && g.p.status === 'INACTIVE' && g.p.inactiveReason === 'CANCELLED_BY_USER');
-    check('desaparece del directorio', !(await listedAt(T.city, T.last)));
+    check('cancelar durante la prueba: no se cobra y el perfil sigue visible hasta que termine el mes bonificado', r.json.outcome === 'cancelled_by_user' && g.p.status === 'ACTIVE' && Math.abs((g.p.visibleUntil?.getTime() ?? 0) - new Date(nextPay).getTime()) < 2000 && g.s.status === 'CANCELLED');
+    check('sigue en el directorio durante ese tiempo', await listedAt(T.city, T.last));
+    await db.update(professionals).set({ visibleUntil: new Date(Date.now() - 1000) }).where(eq(professionals.id, T.pr.id));
+    check('y desaparece del directorio cuando termina', !(await listedAt(T.city, T.last)));
+    await db.update(professionals).set({ visibleUntil: null, status: 'INACTIVE', inactiveReason: 'CANCELLED_BY_USER' }).where(eq(professionals.id, T.pr.id));
 
     console.log('\nMes gratis: no se puede repetir');
     const tok = crypto.randomBytes(32).toString('hex');

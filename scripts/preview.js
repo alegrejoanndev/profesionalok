@@ -11,11 +11,10 @@
   /* ---------- directorio: filtros ---------- */
   var dirForm=page('profesionales').querySelector('form');
   var FIELDS=['zona','nombre','especialidad','corriente','obra','modalidad'];
-  function panel(){return dirForm.querySelector('[id$="-mas"]')}
-  function openPanel(on){var p=panel();if(!p)return;p.classList.toggle('grid',on);p.classList.toggle('hidden',!on);
-    var b=dirForm.querySelector('button[aria-controls]');if(b)b.setAttribute('aria-expanded',String(on))}
+  function openPanel(on,form){form=form||dirForm;var p=form.querySelector('[id$="-mas"]');if(!p)return;p.classList.toggle('grid',on);p.classList.toggle('hidden',!on);
+    var b=form.querySelector('button[data-mas-filtros]');if(b)b.setAttribute('aria-expanded',String(on))}
   function applyQuery(q){
-    var sp=new URLSearchParams(q||''),adv=false;
+    var sp=new URLSearchParams(q||''),adv=!!(sp.get('especialidad')||sp.get('corriente')||sp.get('obra')||sp.get('consultorio'));
     FIELDS.forEach(function(n){var el=dirForm.elements[n];if(el){el.value=sp.get(n)||''}});
     var cons=dirForm.elements['consultorio'];if(cons)cons.checked=sp.get('consultorio')==='1';
     var ed=sp.get('edad')||'';
@@ -164,7 +163,7 @@
       if(/^Continuar/.test(txt)){d.close();go('asociar2');return}
       return;
     }
-    if(b.hasAttribute('aria-controls')&&k==='profesionales'){openPanel(b.getAttribute('aria-expanded')!=='true');return}
+    if(b.hasAttribute('data-mas-filtros')){openPanel(b.getAttribute('aria-expanded')!=='true',b.closest('form'));return}
     if(/^Agregar/.test(txt)&&/^asociar/.test(k||'')){addChip(b);return}
     if(k==='asociar'&&/^Continuar/.test(txt)){openDialog();return}
     if(k==='asociar2'&&/^Continuar/.test(txt)){

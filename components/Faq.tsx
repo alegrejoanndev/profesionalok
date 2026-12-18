@@ -1,4 +1,4 @@
-import { LEGAL, SITE } from '@/lib/site';
+import { SITE } from '@/lib/site';
 
 type Faq = { q: string; a: string };
 const NAME = SITE.name;
@@ -7,7 +7,7 @@ const NAME = SITE.name;
 export const FAQ_PEOPLE: Faq[] = [
   {
     q: `¿Qué es ${NAME}?`,
-    a: `Somos una red que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla. Es un directorio en línea de profesionales de la salud mental matriculados: cada persona elige a quién contactar.`,
+    a: `Somos una red profesional regional que facilita el contacto entre quienes buscan atención psicológica y quienes puedan brindarla. Reunimos a profesionales de la salud mental matriculados: cada persona elige a quién contactar.`,
   },
   {
     q: '¿Tiene costo buscar y contactar a un profesional?',
@@ -35,7 +35,7 @@ export const FAQ_PEOPLE: Faq[] = [
   },
   {
     q: '¿Hay profesionales de otras provincias?',
-    a: 'Por ahora el directorio muestra profesionales que atienden en localidades de la provincia de Santa Fe.',
+    a: 'Por ahora la red muestra profesionales que atienden en localidades de la provincia de Santa Fe.',
   },
 ];
 
@@ -46,7 +46,7 @@ export const FAQ_PROS: Faq[] = [
   },
   {
     q: '¿Cuánto cuesta y cómo funciona el mes gratis?',
-    a: `La suscripción mensual es de ${LEGAL.price} pesos argentinos ${LEGAL.taxes}, con débito automático a través de Mercado Pago. La primera suscripción incluye 30 días corridos de prueba gratuita, por única vez: durante la prueba no se cobra nada y el primer débito se produce al finalizar. Si cancelás antes de que termine, no se te cobra.`,
+    a: `La suscripción es mensual, con débito automático a través de Mercado Pago, que te informa el valor al momento de suscribirte. La primera suscripción incluye 30 días corridos de prueba gratuita, por única vez: durante la prueba no se cobra nada y el primer débito se produce al finalizar. Si cancelás antes de que termine, no se te cobra.`,
   },
   {
     q: '¿Tengo que subir mi título?',
@@ -58,15 +58,15 @@ export const FAQ_PROS: Faq[] = [
   },
   {
     q: '¿Qué pasa si un cobro es rechazado?',
-    a: 'Tu perfil se oculta del directorio de inmediato y te avisamos al email registrado. Mercado Pago reintenta el cobro durante un período limitado: si se aprueba, el perfil vuelve a publicarse. Si todos los reintentos fallan, la suscripción se cancela y podés volver a suscribirte desde el enlace que recibís por email.',
+    a: 'Tu perfil se oculta de la red de inmediato y te avisamos al email registrado. Mercado Pago reintenta el cobro durante un período limitado: si se aprueba, el perfil vuelve a publicarse. Si todos los reintentos fallan, la suscripción se cancela y podés volver a suscribirte desde el enlace que recibís por email.',
   },
   {
     q: '¿Cómo cancelo mi suscripción?',
-    a: `En cualquier momento, desde tu cuenta de Mercado Pago o escribiendo a ${SITE.contactEmail}. La cancelación detiene los cobros futuros.`,
+    a: `En cualquier momento, desde tu cuenta de Mercado Pago o escribiendo a ${SITE.contactEmail}. La cancelación detiene los cobros futuros y tu perfil sigue visible hasta que termine el período ya abonado o bonificado.`,
   },
   {
     q: '¿Qué datos míos se muestran en el perfil?',
-    a: 'Tu nombre, profesión, localidad, número de matrícula, especialidades, corrientes, edades que atendés, modalidad, obras sociales y, si los cargás, tu foto, tu WhatsApp, tus redes y la dirección de tu consultorio. Tu DNI o CUIT se usa solo para consultar el padrón oficial y no se almacena ni se muestra.',
+    a: 'De tus datos personales, solo se muestran tu nombre completo, tu lugar de trabajo (localidad y, si la cargás, la dirección del consultorio), tus redes (incluido WhatsApp), tu número de matrícula y tu foto. Además, la información profesional que completes: especialidades, orientación, edades que atendés, modalidad y obras sociales. Tu correo no se muestra, y tu DNI se usa solo para verificar la matrícula y no se almacena.',
   },
   {
     q: '¿Puedo agregar mis redes sociales?',

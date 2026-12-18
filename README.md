@@ -70,7 +70,7 @@ Con `MP_MODE="mock"` (el valor por defecto) el pago se hace en un **simulador** 
 ## Mes gratis
 
 - La **primera suscripción de cada profesional** incluye `TRIAL_MONTHS` meses gratis (por defecto 1; `0` lo desactiva). Se usa el parámetro `free_trial` de la API de suscripciones de Mercado Pago.
-- El profesional carga su medio de pago pero **no se le cobra** durante la prueba. El primer débito ocurre al terminar. Si cancela antes, no paga nada (y el perfil se da de baja).
+- El profesional carga su medio de pago pero **no se le cobra** durante la prueba. El primer débito ocurre al terminar. Si cancela antes, no paga nada y el perfil sigue visible hasta que termina el mes bonificado.
 - El perfil se **activa al autorizarse la suscripción**, no al primer cobro (sin prueba, sí espera al primer cobro).
 - **Por única vez**: la prueba se otorga una sola vez por profesional (y una matrícula no puede registrarse dos veces). Quien cancela o cae por falta de pago y vuelve a suscribirse no recibe otra prueba.
 
@@ -170,6 +170,7 @@ Todas están documentadas en [`.env.example`](.env.example). Las principales:
 - El profesional paga una **suscripción mensual** con débito automático de Mercado Pago.
 - Un perfil se publica solo si: **suscripción al día (o en prueba) + matrícula aprobada (automática o en `/admin`) + no eliminado**.
 - **Cobro rechazado:** baja lógica inmediata (el perfil sale del directorio) y mail con link para regularizar.
+- **Cancelación por el profesional**: el perfil sigue visible hasta que termina el período ya abonado o bonificado (columna `visible_until`; después del deploy corré `npm run db:push`). Las bajas por falta de pago ocultan el perfil enseguida.
 - Mercado Pago reintenta el cobro hasta 4 veces en 10 días. Si un reintento sale bien, **el perfil vuelve solo**. Si falla el último, se cancela la suscripción y se avisa por mail.
 - Una **suspensión manual** desde `/admin` nunca se revierte automáticamente.
 - El webhook valida la firma `x-signature` y consulta el estado real a la API de Mercado Pago (no confía en el contenido del aviso). Es idempotente: un aviso repetido no genera cambios ni mails duplicados.
@@ -241,7 +242,7 @@ El generador recorre el sitio real y comprueba por el camino que el paso de foto
 
 ## Términos y condiciones, redes y datos legales
 
-- Los términos y la política de privacidad están en [`app/terminos/page.tsx`](app/terminos/page.tsx). Los datos del operador se cargan con `LEGAL_NAME`, `LEGAL_CUIT`, `LEGAL_ADDRESS`, `LEGAL_TAXES` y `MEMBERSHIP_PRICE_ARS`; mientras falten, la página muestra el texto entre corchetes. Al cambiar el texto, actualizá `TERMS_VERSION` y `TERMS_UPDATED` en [`lib/site.ts`](lib/site.ts).
+- Los términos, la política de privacidad y las preguntas frecuentes están en [`app/terminos/page.tsx`](app/terminos/page.tsx) y [`components/Faq.tsx`](components/Faq.tsx). Los datos legales del operador (razón social, CUIT, domicilio, monto e impuestos) se agregarán más adelante. Al cambiar el texto, actualizá `TERMS_VERSION` y `TERMS_UPDATED` en [`lib/site.ts`](lib/site.ts).
 - Cada perfil puede mostrar WhatsApp, Instagram, Facebook y LinkedIn (opcionales). Si no sube foto, se usa el logo de la marca.
 - Al actualizar una base existente corré `npm run db:push` para crear las columnas nuevas de redes.
 

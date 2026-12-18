@@ -8,7 +8,7 @@ import { AGE_GROUPS, ALL_APPROACHES, ALL_SPECIALTIES, MODALITIES, OBRAS_SOCIALES
 import { getCustomOptions, getLocalitySuggestions, searchProfessionals } from '@/lib/professionals';
 import { CTA } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Directorio de psicólogos' };
+export const metadata: Metadata = { title: 'Psicólogos y psicólogas de la red' };
 export const dynamic = 'force-dynamic'; // depende de los filtros de la URL
 
 const TONES: Tone[] = ['aqua', 'lime', 'lavender', 'mint'];
@@ -63,8 +63,8 @@ export default async function DirectorioPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
-        title="Directorio de psicólogos"
-        intro="Todos los perfiles tienen su matrícula verificada."
+        title="Profesionales de la red"
+        intro="Verificamos la matrícula de cada profesional antes de publicar su perfil."
       />
 
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
