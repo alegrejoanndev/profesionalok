@@ -1,20 +1,17 @@
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
-import { BadgeCheck, MapPin, MessageCircle } from 'lucide-react';
+import { BadgeCheck, BriefcaseMedical, MapPin, MessageCircle, Search } from 'lucide-react';
 import { HeroStamp } from '@/components/HeroStamp';
-import { ProfessionalCard } from '@/components/ProfessionalCard';
 import { Seal } from '@/components/Seal';
 import { NearbyMap } from '@/components/NearbyMap';
 import { SearchBar } from '@/components/SearchBar';
-import { COLORS, type Tone } from '@/lib/colors';
-import { getFeaturedProfessionals, getLocalitySuggestions, getMapProfessionals } from '@/lib/professionals';
+import { COLORS } from '@/lib/colors';
+import { getLocalitySuggestions, getMapProfessionals } from '@/lib/professionals';
 import { trialMonths } from '@/lib/mercadopago';
 import { CTA, SITE } from '@/lib/site';
 
 // Re-genera el Home cada 60 s. El webhook además llama a revalidatePath('/') al dar de baja un perfil.
 export const revalidate = 60;
-
-const TONES: Tone[] = ['aqua', 'lime', 'lavender', 'mint'];
 
 const VALUE_ITEMS: { icon: LucideIcon; seal: string; title: string; text: string }[] = [
   {
@@ -56,7 +53,7 @@ const WHY: { title: string; text: string; tone: string }[] = [
 ];
 
 export default async function HomePage() {
-  const [featured, localities, mapPoints] = await Promise.all([getFeaturedProfessionals(4), getLocalitySuggestions(), getMapProfessionals()]);
+  const [localities, mapPoints] = await Promise.all([getLocalitySuggestions(), getMapProfessionals()]);
   const trial = trialMonths();
   const STEPS = stepsFor(trial);
 
@@ -68,7 +65,23 @@ export default async function HomePage() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-[1.2fr_.8fr] lg:pb-14 lg:pt-16">
           <div>
-            <p className="font-serif text-xl italic text-ink-soft">{SITE.tagline}</p>
+            <div className="flex flex-wrap gap-3" role="group" aria-label="¿Qué querés hacer?">
+              <Link
+                href={CTA.href}
+                className="inline-flex items-center gap-2 rounded-full bg-pink px-7 py-3.5 text-base font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:bg-aqua active:translate-y-0"
+              >
+                <BriefcaseMedical className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                Soy profesional
+              </Link>
+              <Link
+                href="/profesionales"
+                className="inline-flex items-center gap-2 rounded-full bg-aqua px-7 py-3.5 text-base font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:bg-lime active:translate-y-0"
+              >
+                <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                Busco profesional
+              </Link>
+            </div>
+            <p className="mt-8 font-serif text-xl italic text-ink-soft">{SITE.tagline}</p>
             <h1 className="mt-3 font-display text-[clamp(3.4rem,9.5vw,6.75rem)] leading-[.92] tracking-wide">
               Encontrá tu profesional de la salud mental.
             </h1>
@@ -84,37 +97,6 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8 lg:pb-24">
           <SearchBar localities={localities} />
         </div>
-      </section>
-
-      {/* ───────── Profesionales destacados ───────── */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="destacados">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="destacados" className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Profesionales destacados
-          </h2>
-          <Link
-            href="/profesionales"
-            className="text-sm font-semibold underline decoration-pink decoration-2 underline-offset-8 transition hover:decoration-4"
-          >
-            Ver todos los profesionales
-          </Link>
-        </div>
-
-        {featured.length > 0 ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((p, i) => (
-              <ProfessionalCard key={p.id} p={p} tone={TONES[i % TONES.length]} />
-            ))}
-          </div>
-        ) : (
-          <p className="mt-8 rounded-[28px] border border-dashed border-ink/25 p-8 text-ink-soft">
-            Todavía no hay perfiles destacados. Si sos psicóloga o psicólogo,{' '}
-            <Link href={CTA.href} className="font-semibold text-ink underline underline-offset-4">
-              sumá el tuyo
-            </Link>
-            .
-          </p>
-        )}
       </section>
 
       {/* ───────── Propuesta de valor ───────── */}

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactForm } from '@/components/ContactForm';
-import { FAQ_PEOPLE, FAQ_PROS, FaqGroup } from '@/components/Faq';
 import { PageHeader } from '@/components/PageHeader';
 import { CTA, SITE } from '@/lib/site';
 
@@ -10,28 +9,14 @@ export const metadata: Metadata = {
   description: `${SITE.name} nace con una misión clara: conectar a las personas con profesionales matriculados de manera simple, rápida y segura.`,
 };
 
-// Pestañas con radios (sin JavaScript): los dos <input> van primero y los paneles reaccionan con peer-checked.
-const TAB = 'cursor-pointer select-none rounded-full border border-ink/15 bg-white px-5 py-2.5 text-sm font-semibold transition duration-200 hover:border-ink/40';
-
 export default function QuienesSomosPage() {
   return (
     <>
-      <PageHeader title="Quiénes somos" intro="Conocé nuestra propuesta y encontrá respuestas a tus dudas." tone="text-mint" />
+      <PageHeader title="Quiénes somos" intro="Conocé nuestra propuesta." tone="text-mint" />
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
-        <div className="flex flex-wrap gap-2">
-          <input type="radio" name="tab-nosotros" id="tab-quienes" defaultChecked className="peer/q sr-only" aria-label="Quiénes somos" />
-          <input type="radio" name="tab-nosotros" id="tab-preguntas" className="peer/f sr-only" aria-label="Preguntas frecuentes" />
-
-          <label htmlFor="tab-quienes" className={`${TAB} peer-checked/q:border-ink peer-checked/q:bg-lime peer-focus-visible/q:outline peer-focus-visible/q:outline-[3px] peer-focus-visible/q:outline-offset-2`}>
-            Quiénes somos
-          </label>
-          <label htmlFor="tab-preguntas" className={`${TAB} peer-checked/f:border-ink peer-checked/f:bg-lime peer-focus-visible/f:outline peer-focus-visible/f:outline-[3px] peer-focus-visible/f:outline-offset-2`}>
-            Preguntas frecuentes
-          </label>
-
           {/* ───── Quiénes somos ───── */}
-          <div className="mt-8 hidden w-full gap-12 peer-checked/q:grid lg:grid-cols-[1.15fr_.85fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.15fr_.85fr]">
             <div className="max-w-[62ch] space-y-5 text-lg leading-relaxed text-ink-soft">
               <p>
                 {SITE.name} nace con una misión clara, conectar a las personas con profesionales matriculados de manera simple,
@@ -68,15 +53,6 @@ export default function QuienesSomosPage() {
             </aside>
           </div>
 
-          {/* ───── Preguntas frecuentes ───── */}
-          <div className="mt-8 hidden w-full max-w-4xl peer-checked/f:block">
-            <FaqGroup title="Si buscás un profesional" items={FAQ_PEOPLE} />
-            <FaqGroup title="Si sos profesional" items={FAQ_PROS} />
-            <p className="text-sm text-ink-soft">
-              ¿No encontraste tu respuesta? <a href="#contacto" className="font-semibold text-ink underline underline-offset-4">Escribinos</a>.
-            </p>
-          </div>
-        </div>
 
         {/* ───── Contacto (siempre visible) ───── */}
         <section id="contacto" aria-labelledby="contacto-titulo" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-12 lg:mt-20">

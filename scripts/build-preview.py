@@ -26,7 +26,7 @@ FAKE = [['1234', 'GÓMEZ, ANA MARÍA', 'RECONQUISTA'], ['R777', 'PÉREZ, LUCÍA'
 
 # Reescribe enlaces para el mini navegador de la vista previa y devuelve el contenido de <main>
 REWRITE = """() => {
-  const MAP = {'/': 'home', '/profesionales': 'profesionales', '/asociar': 'asociar', '/contacto': 'quienes', '/terminos': 'terminos', '/quienes-somos': 'quienes'};
+  const MAP = {'/': 'home', '/profesionales': 'profesionales', '/asociar': 'asociar', '/contacto': 'quienes', '/terminos': 'terminos', '/quienes-somos': 'quienes', '/preguntas-frecuentes': 'preguntas'};
   document.querySelectorAll('a[href]').forEach((a) => {
     const h = a.getAttribute('href');
     if (/^(mailto:|tel:|https?:)/.test(h)) { if (/wa\\.me|whatsapp/.test(h)) a.setAttribute('target', '_blank'); return; }
@@ -92,10 +92,9 @@ def main():
               wa: document.querySelector('a[data-whatsapp]').outerHTML,
               cls: document.body.className })""")
             pages = {'home': pg.evaluate(CAPTURE)}
-            for key, path in [('profesionales', '/profesionales'), ('terminos', '/terminos'), ('quienes', '/quienes-somos')]:
+            for key, path in [('profesionales', '/profesionales'), ('terminos', '/terminos'), ('quienes', '/quienes-somos'), ('preguntas', '/preguntas-frecuentes')]:
                 pg.goto(BASE + path); pg.wait_for_load_state('networkidle')
-                if key == 'profesionales':
-                        pages[key] = pg.evaluate(CAPTURE)
+                pages[key] = pg.evaluate(CAPTURE)
 
             # Filtros nuevos del sitio real: nombre y consultorio
             pg.goto(BASE + '/profesionales?nombre=luc%C3%ADa'); pg.wait_for_load_state('networkidle')
@@ -104,8 +103,9 @@ def main():
             assert pg.locator('main article').count() == 1 and 'Cómo llegar' in pg.locator('main article').inner_text(), 'el filtro por consultorio no funciona'
             pg.goto(BASE + '/'); pg.wait_for_load_state('networkidle')
             home_t = pg.locator('main').inner_text()
-            for t in ['Comenzá tu búsqueda por localidad.', 'Nombre o apellido', 'Profesionales cerca tuyo', '¡Aprovechá el primer mes de la membresía gratis!', '¡Empezá la suscripción hoy!', 'Tu trabajo merece ser encontrado.', 'Empezá tu mes gratis', 'Tu espacio profesional, en un solo lugar.', 'Verificamos la matrícula de cada profesional antes de publicar su perfil.']:
+            for t in ['Comenzá tu búsqueda por localidad.', 'Nombre o apellido', 'Profesionales cerca tuyo', '¡Aprovechá el primer mes de la membresía gratis!', '¡Empezá la suscripción hoy!', 'Soy profesional', 'Busco profesional', 'Todos en un mismo lugar.', 'Tu trabajo merece ser encontrado.', 'Empezá tu mes gratis', 'Tu espacio profesional, en un solo lugar.', 'Verificamos la matrícula de cada profesional antes de publicar su perfil.']:
                 assert t in home_t, 'falta en el inicio: ' + t
+            assert 'Profesionales destacados' not in home_t and 'Todo en un mismo lugar' not in home_t, 'quedaron los destacados o el texto viejo'
             assert 'Solo perfiles activos' not in home_t and 'Armás tu perfil en tres pasos' not in home_t, 'quedaron textos viejos en el inicio'
             assert pg.locator('main select[name=especialidad] option').count() >= 30, 'los filtros deben ofrecer muchas más especialidades'
             assert 'Más filtros' in home_t and '¿Para quién buscás atención?' in home_t, 'faltan los filtros nuevos'
